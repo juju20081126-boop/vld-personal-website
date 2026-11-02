@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Files</title>
+<title>Journal · Term 1</title>
 <style>
 :root{
   --bg:#1a1a1a;
@@ -112,6 +112,44 @@ button{font:inherit;color:inherit}
   filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .fall{position:absolute;height:0;transform-origin:0 0;pointer-events:none;z-index:30}
 
+/* ---------- journal content (all sizes follow the folder, so text scales with the papers) ---------- */
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.pv .k{font:max(10px,calc(var(--U) * .0095))/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;opacity:.72}
+.pv .t{margin-top:calc(var(--U) * .007);font-size:max(16px,calc(var(--U) * .025));line-height:1.1;letter-spacing:-.015em}
+.pv .d{margin-top:calc(var(--U) * .005);font-size:max(12px,calc(var(--U) * .0135));line-height:1.35;opacity:.82}
+.dhead .meta div+div{margin-top:2px}
+.dhead .meta div:first-child{color:var(--dim)}
+@media (max-width:800px){.dhead .meta{display:none}}
+
+.ink{position:absolute;color:#1f1d1a;pointer-events:none}
+.ink a{pointer-events:auto;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em;cursor:pointer}
+.ink .k{font:calc(var(--H) * .0108)/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;opacity:.62}
+
+.sheet .ink{left:11.5%;right:9.5%;top:5.5%;bottom:4.6%;font-size:calc(var(--H) * .0172);line-height:1.45}
+.sheet h2{font-weight:400;font-size:calc(var(--H) * .052);line-height:1.02;letter-spacing:-.02em;margin:calc(var(--H) * .01) 0 calc(var(--H) * .016)}
+.sheet .lede{font-size:calc(var(--H) * .0215);line-height:1.36}
+.sheet h3{margin:calc(var(--H) * .036) 0 calc(var(--H) * .012);padding-bottom:calc(var(--H) * .007);
+  border-bottom:1px solid rgba(31,29,26,.2);font:400 calc(var(--H) * .0108)/1.3 ui-monospace,Menlo,Consolas,monospace;
+  letter-spacing:.09em;text-transform:uppercase;color:rgba(31,29,26,.7)}
+.sheet ul{list-style:none}
+.sheet li{position:relative;padding-left:1.25em}
+.sheet li+li{margin-top:calc(var(--H) * .007)}
+.sheet li::before{content:"";position:absolute;left:.1em;top:.74em;width:.55em;border-top:max(1.5px,calc(var(--H) * .0016)) solid rgba(31,29,26,.5)}
+.sheet .src{position:absolute;left:0;bottom:0;font:calc(var(--H) * .0095)/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;opacity:.48}
+
+.pink .ink{left:5.5%;right:5.5%;top:5.6%}
+.pink img{display:block;width:100%;height:auto;max-height:calc(var(--H) * .37);object-fit:cover;object-position:50% 0;
+  margin-top:calc(var(--H) * .012);border:calc(var(--H) * .006) solid #f7f4ee;box-shadow:0 1px 2px rgba(0,0,0,.28)}
+.pink figcaption{margin-top:calc(var(--H) * .013);font-style:italic;font-size:calc(var(--H) * .0178);line-height:1.3}
+
+.receipt .ink{left:10%;right:13%;top:15%;font:calc(var(--H) * .0097)/1.45 ui-monospace,Menlo,Consolas,monospace}
+.receipt .hd{text-align:center;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.receipt .hd+.hd{font-weight:400;opacity:.7}
+.receipt hr{border:0;border-top:1px dashed rgba(31,29,26,.55);margin:calc(var(--H) * .006) 0}
+.receipt .it{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.receipt .it.todo{opacity:.55}
+.receipt .tot{display:flex;justify-content:space-between;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
 @media (prefers-reduced-motion:reduce){
   .row,.board.anim,.paper.anim,.panel .ptab{transition-duration:.01ms!important}
 }
@@ -125,8 +163,8 @@ button{font:inherit;color:inherit}
     <svg class="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
   </header>
   <section class="head">
-    <div class="crumbs"></div>
-    <h1 class="title"></h1>
+    <div class="crumbs">Journal</div>
+    <h1 class="title">Term 1: building CalenDash</h1>
   </section>
   <div class="stack" id="stack"></div>
 </div>
@@ -178,6 +216,113 @@ button{font:inherit;color:inherit}
     receipt: { w: .237, h: .282, pile: { x: 1.18, y: .404, r: -2 }, spread: { x: .244, y: .646, r: -3 } },
   };
 
+  // Journal entries, keyed "row-folder" (row 0 is the back of the cabinet, row 7 the front).
+  // Each folder's three papers: sheet = the note, pink = a screenshot, receipt = what got shipped.
+  const RELEASES = '<a href="https://github.com/juju20081126-boop/CalenDash-releases" target="_blank" rel="noopener">CalenDash-releases</a>';
+  const JOURNAL = {
+    '4-0': {
+      tab: 'Week 4', title: 'Beta launch',
+      meta: ['Term 1 · Week 04', 'Daily Academic Planner', 'Claude Code · GitHub'],
+      preview: 'The Daily Academic Planner gets its first working dashboard.',
+      lede: 'The Daily Academic Planner went live as a beta: one dashboard for my tasks, assignments, classes and school email.',
+      sections: [
+        ['Built with Claude Code', [
+          'Scaffolded the UI: task-progress counters, the calendar layout and the integration feeds.',
+          'Fixed state bugs so task counts and overdue flags update in real time.',
+          'Kept the code structure clean so new features can slot in later.',
+        ]],
+        ['Publishing plan', [
+          'GitHub profile is set up: <b>juju20081126-boop</b>.',
+          'Create a <i>daily-academic-planner</i> repo and commit the code.',
+          'Host it live with GitHub Pages (or Vercel / Netlify).',
+          'Write a README with setup steps, features and screenshots.',
+        ]],
+      ],
+      src: 'T1_Week_4.pdf',
+      photo: { src: 'assets/journal/w4-dashboard.webp', w: 1280, h: 680, label: 'Fig. 1 — Beta dashboard', caption: 'Tasks, to-dos and the calendar on one screen.' },
+      receipt: { head: ['Daily Academic Planner', 'T1 · Week 04'], status: 'Beta',
+        items: [[1, 'beta dashboard'], [1, 'task counters'], [1, 'calendar + feeds'], [1, 'overdue-state fix'], [1, 'github profile'], [0, 'repo + deploy'], [0, 'README']] },
+    },
+    '5-0': {
+      tab: 'Week 6', title: 'Code, debug, push',
+      meta: ['Term 1 · Week 06', 'Daily Academic Planner', 'Claude Code · GitHub'],
+      preview: 'A full build day: new features, bug fixes and the first push to GitHub.',
+      lede: 'A full day of hands-on building: writing core features, chasing down bugs and pushing the planner to GitHub.',
+      sections: [
+        ['Coding with Claude Code', [
+          'Wrote modular components for task tracking, calendar rendering and email feeds.',
+          'Fixed state-sync bugs, task-counter edge cases and layout rendering issues.',
+          'Refactored for performance and maintainability before committing.',
+        ]],
+        ['Shipped to GitHub', [
+          'Tested the fixes, then committed them to <i>daily-academic-planner</i> with clear messages.',
+          'Pushed the main branch online: a remote backup, and ready for deployment.',
+          'Still to do: a proper README with setup steps, features and screenshots.',
+        ]],
+      ],
+      src: 'T1_Week_6.pdf',
+      photo: { src: 'assets/journal/w6-github.webp', w: 1011, h: 616, label: 'Fig. 1 — GitHub profile', caption: 'My GitHub profile, home of the planner repo.' },
+      receipt: { head: ['Daily Academic Planner', 'T1 · Week 06'], status: 'Pushed',
+        items: [[1, 'task tracking'], [1, 'calendar render'], [1, 'email feeds'], [1, 'state-sync bugs'], [1, 'counter edge cases'], [1, 'refactor'], [1, 'push to main'], [0, 'README']] },
+    },
+    '6-0': {
+      tab: 'Week 7', title: 'Meet CalenDash',
+      meta: ['Term 1 · Week 07', 'CalenDash', 'Claude Code · GitHub'],
+      preview: 'The planner becomes CalenDash, and the interface is fully built.',
+      lede: 'The planner has a new name, CalenDash, and its interface is now fully built and working.',
+      sections: [
+        ['This week', [
+          'Kept building core features and troubleshooting the details with Claude Code.',
+          'Tested the fixes, committed them and pushed the main branch to GitHub.',
+          'Wrote the README: setup steps, a feature list and screenshots.',
+        ]],
+        ['Get the app', [
+          'Downloads live at ' + RELEASES + ' on GitHub.',
+          'This journal is its own project, separate from CalenDash.',
+        ]],
+      ],
+      src: 'T1_Week_7.pdf',
+      photo: { src: 'assets/journal/w7-calendash.webp', w: 1280, h: 709, label: 'Fig. 1 — CalenDash overview', caption: 'Task progress, what’s up next and the week’s schedule.' },
+      receipt: { head: ['CalenDash', 'T1 · Week 07'], status: 'Working',
+        items: [[1, 'renamed: CalenDash'], [1, 'interface complete'], [1, 'fixes pushed'], [1, 'README'], [1, 'releases repo']] },
+    },
+    '7-0': {
+      tab: 'Week 8', title: 'v2.0.1 ships',
+      meta: ['Term 1 · Week 08', 'CalenDash 2.0.1', 'Claude Code · GitHub'],
+      preview: 'CalenDash 2.0.1 ships for Windows and macOS, plus a Copilot fix.',
+      lede: 'CalenDash 2.0.1 is out: an installable release that anyone can download and try.',
+      sections: [
+        ['The release', [
+          'Built and published v2.0.1 on GitHub: a Windows installer (.exe) and a universal macOS .dmg.',
+          'The release adds a download page, terms and install steps.',
+          'Get it from ' + RELEASES + '.',
+        ]],
+        ['Building & debugging', [
+          'Implemented major interface features and worked through backend logic with Claude Code.',
+          'Fixed how the built-in AI Copilot handles prompts and permissions: changes go through a confirm card, and it says what it <i>will</i> do, never that it’s already done.',
+          'All 184 tests pass, lint clean; rebuilt and reinstalled the desktop app to test it live.',
+        ]],
+      ],
+      src: 'T1_Week_8.pdf',
+      photo: { src: 'assets/journal/w8-release.webp', w: 1280, h: 775, label: 'Fig. 1 — Release 2.0.1', caption: 'Installers for Windows and macOS on GitHub.' },
+      receipt: { head: ['CalenDash 2.0.1', 'T1 · Week 08'], status: 'Released',
+        items: [[1, 'windows .exe'], [1, 'macOS .dmg'], [1, 'download page'], [1, 'copilot prompt fix'], [1, 'permission flow'], [1, '184/184 tests']] },
+    },
+  };
+  const entryAt = (ri, p) => JOURNAL[ri + '-' + p];
+
+  const INK = {
+    sheet: e => '<div class="ink"><div class="k">' + e.meta[0] + '</div><h2>' + e.title + '</h2><p class="lede">' + e.lede + '</p>' +
+      e.sections.map(([h, items]) => '<h3>' + h + '</h3><ul>' + items.map(t => '<li>' + t + '</li>').join('') + '</ul>').join('') +
+      '<div class="src">Summarized from ' + e.src + '</div></div>',
+    pink: e => '<figure class="ink"><div class="k">' + e.photo.label + '</div>' +
+      '<img src="' + e.photo.src + '" width="' + e.photo.w + '" height="' + e.photo.h + '" alt="' + e.photo.label.replace(/^Fig\. 1 — /, '') + '" draggable="false">' +
+      '<figcaption>' + e.photo.caption + '</figcaption></figure>',
+    receipt: e => '<div class="ink">' + e.receipt.head.map(h => '<div class="hd">' + h + '</div>').join('') + '<hr>' +
+      e.receipt.items.map(([done, t]) => '<div class="it' + (done ? '' : ' todo') + '">' + (done ? '✓ ' : '○ ') + t + '</div>').join('') +
+      '<hr><div class="tot"><span>Status</span><span>' + e.receipt.status + '</span></div></div>',
+  };
+
   const CLIP_SVG = '<svg class="clip" viewBox="0 0 32 92" fill="none" stroke-linecap="round">' +
     '<path d="M11 28V70a5 5 0 0 0 10 0V12a8.5 8.5 0 0 0-17 0v64a12 12 0 0 0 24 0V24" stroke="#7b7d82" stroke-width="2.4"/>' +
     '<path d="M11 28V70a5 5 0 0 0 10 0V12a8.5 8.5 0 0 0-17 0v64a12 12 0 0 0 24 0V24" stroke="#dcdde0" stroke-width=".8" transform="translate(-.5 -.5)"/></svg>';
@@ -189,6 +334,7 @@ button{font:inherit;color:inherit}
   const indexEl = $('#index'), navEl = $('#index .nav'), headEl = $('#index .head'), stack = $('#stack');
   const detail = $('#detail'), board = $('#board'), dbar = $('#detail .dbar'), dhead = $('#detail .dhead');
   const backBtn = $('#detail .back');
+  const dCrumbs = $('#detail .dbar .crumbs'), dTitle = $('#detail .dhead .title'), dMeta = $('#detail .dhead .meta');
   const viewBtns = [...document.querySelectorAll('.views button')];
 
   let D = {}, rows = [], open = -1, busy = false, isOpen = false, view = 'pile';
@@ -243,6 +389,13 @@ button{font:inherit;color:inherit}
         f.style.zIndex = 3 - p;
         f.innerHTML = '<div class="tab tabshape" tabindex="0" role="button" aria-label="Open folder"><span class="lbl"></span></div>' +
                       '<div class="body"><div class="pv"></div></div>';
+        const e = entryAt(i, p);
+        if (e) {
+          f.querySelector('.lbl').textContent = e.tab;
+          f.querySelector('.tab').setAttribute('aria-label', 'Open ' + e.tab + ': ' + e.title);
+          f.querySelector('.pv').innerHTML = '<div class="k">' + e.meta[0] + ' · ' + e.meta[1] + '</div>' +
+            '<div class="t">' + e.title + '</div><div class="d">' + e.preview + '</div>';
+        }
         row.appendChild(f);
         return f;
       });
@@ -316,7 +469,7 @@ button{font:inherit;color:inherit}
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   })();
 
-  function makePaper(id, parent) {
+  function makePaper(id, parent, entry) {
     const e = el('div', 'paper ' + id);
     if (id === 'sheet') {
       e.innerHTML = '<div class="face"><i class="perf"></i><i class="rule"></i></div>';
@@ -327,6 +480,8 @@ button{font:inherit;color:inherit}
     } else {
       e.innerHTML = '<div class="face"></div>';
     }
+    // Writing sits on top of the paper but under the paper clip.
+    if (entry) e.firstChild.insertAdjacentHTML('afterend', INK[id](entry));
     parent.appendChild(e);
     return e;
   }
@@ -341,13 +496,15 @@ button{font:inherit;color:inherit}
       panel.style.setProperty('--a', TAB_A[p]);
       panel.innerHTML = '<div class="ptab tabshape" role="button"><span class="lbl"></span></div>';
       board.appendChild(panel);
+      const entry = entryAt(ri, p);
+      if (entry) panel.querySelector('.lbl').textContent = entry.tab;
 
       const key = ri + '-' + p, mem = saved.get(key);
       let zTop = 0;
       const papers = Object.entries(PAPERS).map(([id, cfg], k) => {
         const m = mem && mem.papers[id];
         const q = {
-          id, cfg, el: makePaper(id, panel),
+          id, cfg, el: makePaper(id, panel, entry),
           z: m ? m.z : k + 1,
           pos: m ? { pile: { ...m.pos.pile }, spread: { ...m.pos.spread } } : { pile: { ...cfg.pile }, spread: { ...cfg.spread } },
         };
@@ -376,6 +533,11 @@ button{font:inherit;color:inherit}
       if (isMain) tab.removeAttribute('aria-label');
       else tab.setAttribute('aria-label', 'Switch to this folder');
     });
+    // Header follows whichever folder is on top.
+    const e = entryAt(cur.ri, p);
+    dCrumbs.textContent = e ? 'Journal / Term 1 / ' + e.tab : '';
+    dTitle.textContent = e ? e.title : '';
+    dMeta.innerHTML = e ? e.meta.map(m => '<div>' + m + '</div>').join('') : '';
   }
 
   const allPapers = () => (cur ? cur.folders.flatMap(f => f.papers) : []);
@@ -674,7 +836,7 @@ button{font:inherit;color:inherit}
 
   board.addEventListener('pointerdown', e => {
     const pe = e.target.closest('.paper');
-    if (!pe || busy || !isOpen) return;
+    if (!pe || busy || !isOpen || e.target.closest('a')) return;   // links on a paper stay clickable
     const f = cur.folders.find(x => x.panel.contains(pe));
     const q = f.papers.find(x => x.el === pe);
     e.preventDefault();
@@ -740,6 +902,8 @@ button{font:inherit;color:inherit}
   measure();
   buildStack();
   layoutRows();
+  // Warm the screenshots so they are ready by the time a folder swings open.
+  Object.values(JOURNAL).forEach(e => { new Image().src = e.photo.src; });
 })();
 </script>
 </body>
