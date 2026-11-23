@@ -150,12 +150,52 @@ button{font:inherit;color:inherit}
 .receipt .it.todo{opacity:.55}
 .receipt .tot{display:flex;justify-content:space-between;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 
+/* ---------- intro: press and hold the folder; it bursts open into the cabinet ---------- */
+#intro{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:hidden;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#intro canvas{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.if-back,.if-front{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;transform-origin:50% 100%;
+  pointer-events:none;will-change:transform}
+.if-back{z-index:1}
+.if-fly{position:absolute;inset:0;z-index:3;pointer-events:none}
+.if-front{z-index:4;filter:drop-shadow(0 -1px 1.5px rgba(110,60,0,.4))}
+.if-hit{position:absolute;z-index:5;border:0;border-radius:16px;background:transparent;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.if-hit:focus{outline:none}
+.if-hit:focus-visible{outline:1.5px solid var(--dim);outline-offset:2px}
+.if-hint{position:absolute;left:16px;right:16px;z-index:5;display:flex;flex-direction:column;align-items:center;
+  text-align:center;color:var(--fg);pointer-events:none;opacity:0;transition:opacity .45s var(--ease)}
+.if-hint.show{opacity:1}
+.if-arrow{width:20px;height:20px;color:#ffcf1f;animation:ifBob 1.6s ease-in-out infinite;transition:opacity .25s}
+@keyframes ifBob{50%{transform:translateY(-5px)}}
+.if-h1{margin-top:6px;font-size:19px;line-height:1.3}
+.if-h2{margin-top:4px;max-width:30em;font:14px/1.45 system-ui,sans-serif;color:var(--dim)}
+.if-h2:empty{display:none}
+.if-hint.holding .if-arrow{opacity:0}
+.fl{position:absolute;left:0;top:0;will-change:transform,opacity;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.fl svg{display:block;width:100%;height:100%;overflow:visible}
+.fl-sheet{background:repeating-linear-gradient(to bottom,transparent 0 9%,rgba(31,29,26,.2) 9% 10%) 60% 62%/70% 72% no-repeat,var(--paper)}
+.fl-photo{background:var(--pink)}
+.fl-photo::after{content:"";position:absolute;left:9%;right:9%;top:10%;bottom:27%;
+  background:linear-gradient(160deg,#8394a9,#3f4b5c);box-shadow:0 0 0 2px #f7f4ee}
+.fl-receipt{background:repeating-linear-gradient(to bottom,transparent 0 12%,rgba(31,29,26,.3) 12% 14%) 50% 70%/66% 64% no-repeat,var(--yellow)}
+
 @media (prefers-reduced-motion:reduce){
   .row,.board.anim,.paper.anim,.panel .ptab{transition-duration:.01ms!important}
+  .if-arrow{animation:none}
 }
 </style>
 </head>
 <body>
+
+<div id="intro">
+  <svg class="if-back" viewBox="0 0 100 90" aria-hidden="true"></svg>
+  <canvas aria-hidden="true"></canvas>
+  <div class="if-fly" aria-hidden="true"></div>
+  <svg class="if-front" viewBox="0 0 100 90" aria-hidden="true"></svg>
+  <button class="if-hit" aria-label="Open the journal: press and hold the folder"></button>
+  <div class="if-hint" aria-hidden="true"></div>
+</div>
 
 <div id="index">
   <header class="nav">
@@ -904,6 +944,313 @@ button{font:inherit;color:inherit}
   layoutRows();
   // Warm the screenshots so they are ready by the time a folder swings open.
   Object.values(JOURNAL).forEach(e => { new Image().src = e.photo.src; });
+
+  /* ---------------- intro: press and hold the folder; it bursts open into the cabinet ---------------- */
+  // Folder outline in a 100 x 90 box: the back with its tab, and the front flap (taller on the right).
+  const FOLDER_BACK = 'M6 0H38C46 0 49 12 57 12H94Q100 12 100 18V84Q100 90 94 90H6Q0 90 0 84V6Q0 0 6 0Z';
+  const FOLDER_FRONT = 'M6 33H46C54 33 57 24 65 24H94Q100 24 100 30V84Q100 90 94 90H6Q0 90 0 84V39Q0 33 6 33Z';
+  // What flies out: little folders in the cabinet's colours, note sheets, photos and receipts.
+  const FLYERS = ['#e8582a', 'sheet', '#1f4bd6', 'receipt', '#0e7864', 'photo', '#c13c7d', 'sheet',
+                  '#3a1d8b', '#fde52f', 'receipt', '#d51f27', 'photo', 'sheet', '#6c0a44'];
+  // The three beams of light; colours run top -> middle -> bottom as [hue, saturation, lightness].
+  const BEAMS = [
+    [[332, 100, 62], [322, 100, 80], [252, 100, 80]],
+    [[296, 88, 56], [326, 100, 62], [318, 100, 54]],
+    [[204, 100, 56], [162, 88, 52], [72, 100, 64]],
+  ];
+  const SPLIT_B = [0, .33, .69, 1], SPLIT_T = [0, .3, .68, 1];   // where the beams meet, at the bottom and the top
+
+  function runIntro(intro) {
+    const cvs = intro.querySelector('canvas'), ctx = cvs.getContext('2d');
+    const back = intro.querySelector('.if-back'), front = intro.querySelector('.if-front');
+    const hit = intro.querySelector('.if-hit'), hint = intro.querySelector('.if-hint');
+    const flyLayer = intro.querySelector('.if-fly');
+    back.innerHTML = '<path d="' + FOLDER_BACK + '" fill="#e3a20a"/>';
+    front.innerHTML = '<defs><linearGradient id="ifFront" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffd83f"/><stop offset="1" stop-color="#ffc400"/></linearGradient></defs>' +
+      '<path d="' + FOLDER_FRONT + '" fill="url(#ifFront)"/>';
+
+    let L = {}, dpr = 1, raf = 0;
+    function layout() {
+      const vw = intro.clientWidth, vh = intro.clientHeight;
+      const fw = clamp(92, Math.min(vw * .13, vh * .17), 150), fh = fw * .9;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      cvs.width = Math.round(vw * dpr);
+      cvs.height = Math.round(vh * dpr);
+      L = { vw, vh, fw, fh, cx: vw / 2, top: vh * .5 - fh / 2, dropY: vh * .09 };
+      [back, front].forEach(e => Object.assign(e.style,
+        { width: fw + 'px', height: fh + 'px', left: L.cx - fw / 2 + 'px', top: L.top + 'px' }));
+      const pad = 18;
+      Object.assign(hit.style, { left: L.cx - fw / 2 - pad + 'px', top: L.top - pad + 'px',
+        width: fw + 2 * pad + 'px', height: fh + 2 * pad + 'px' });
+      hint.style.top = L.top + fh + 18 + 'px';
+    }
+    function press() { pressed = true; hint.classList.add('holding'); say(TXT.hold); }
+    function letGo() {
+      if (!pressed) return;
+      pressed = false;
+      hint.classList.remove('holding');
+      if (state === 'idle') say(TXT.early);
+    }
+    function cleanup() {
+      cancelAnimationFrame(raf);
+      removeEventListener('resize', layout);
+      removeEventListener('blur', letGo);
+      intro.remove();
+      root.style.overflow = '';
+      indexEl.inert = false;
+    }
+
+    // The cabinet waits underneath until the folder has burst.
+    busy = true;
+    root.style.overflow = 'hidden';
+    indexEl.inert = true;
+    window.scrollTo(0, 0);
+    layout();
+    addEventListener('resize', layout);
+
+    // Instructions under the folder, written for someone who rarely uses a computer.
+    // They change while the folder is held, and if it is let go too early.
+    const touch = !matchMedia('(pointer: fine)').matches;
+    const TXT = RM ? {
+      idle: [touch ? 'Tap the folder to open' : 'Click the folder to open', ''],
+    } : {
+      idle: ['Press and hold the folder',
+        touch ? 'Keep your finger on it until it opens.' : 'Put your mouse on it, then hold the button down until it opens.'],
+      hold: ['Keep holding…', 'Don’t let go yet.'],
+      early: ['Almost! Hold it a little longer',
+        touch ? 'Keep your finger on it until it opens.' : 'Hold the mouse button down until it opens.'],
+    };
+    hint.innerHTML = '<svg class="if-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10 8 5.5l4.5 4.5"/></svg>' +
+      '<p class="if-h1"></p><p class="if-h2"></p>';
+    const h1 = hint.querySelector('.if-h1'), h2 = hint.querySelector('.if-h2');
+    const say = ([a, b]) => { h1.textContent = a; h2.textContent = b; };
+    say(TXT.idle);
+    setTimeout(() => hint.classList.add('show'), RM ? 0 : 700);
+
+    if (RM) {
+      // Reduced motion: no burst, a plain click (or Enter / Space) fades straight into the cabinet.
+      hit.addEventListener('click', () => {
+        hit.disabled = true;
+        intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' })
+          .finished.then(() => { cleanup(); busy = false; settle(); });
+      }, { once: true });
+      return;
+    }
+
+    // Springs (response in seconds, damping ratio), integrated in small fixed steps.
+    const spring = (response, damping) => ({ x: 0, v: 0, to: 0, response, damping });
+    const step = (s, dt) => {
+      const k = (2 * Math.PI / s.response) ** 2, c = (4 * Math.PI * s.damping) / s.response;
+      for (let left = dt; left > 1e-6; left -= 1 / 240) {
+        const h = Math.min(left, 1 / 240);
+        s.v += (-k * (s.x - s.to) - c * s.v) * h;
+        s.x += s.v * h;
+      }
+    };
+    const HOLD = 1.1;                    // seconds of holding before it bursts
+    const charge = spring(.36, .42);     // 0..1 while held; let go early and it springs back with a little bounce
+    const hover = spring(.3, 1);
+    const peek = spring(.35, .8);        // every few seconds the flap lifts a touch, so the folder looks openable
+    const flap = spring(.3, .48);        // front flap: 0 closed .. 1 tipped open
+    const drop = spring(.5, .9);         // the folder settles lower to make room for the light
+    const widen = spring(.34, .62);      // the beams fan out
+    const flood = spring(.45, 1);        // ...then sweep over the whole screen
+
+    let state = 'idle', pressed = false, tBurst = 0, tFall = 0, bottom = 0;
+    const t0 = performance.now();
+    let last = t0;
+
+    hit.addEventListener('pointerdown', e => {
+      if (state !== 'idle' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault();
+      try { hit.setPointerCapture(e.pointerId); } catch (_) {}
+      press();
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => hit.addEventListener(t, letGo));
+    hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover.to = 1; });
+    hit.addEventListener('pointerleave', () => { hover.to = 0; });
+    hit.addEventListener('contextmenu', e => e.preventDefault());
+    hit.addEventListener('keydown', e => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      if (state === 'idle') press();
+    });
+    hit.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') letGo(); });
+    addEventListener('blur', letGo);
+
+    function frame(now) {
+      const dt = Math.min(.05, (now - last) / 1000);
+      last = now;
+      if (state === 'idle') {
+        const since = (now - t0) / 1000 - 1.2;
+        peek.to = since > 0 && since % 4.2 < .5 && !pressed && !hover.to ? 1 : 0;
+        flap.to = Math.max(hover.x * .12, peek.x * .2, charge.x * .16);
+        if (pressed) {
+          charge.x = Math.min(1, charge.x + dt / HOLD);
+          charge.v = 0;
+          if (charge.x >= 1) burst(now);
+        }
+      } else if (now - tBurst > 90) widen.to = 1;
+      if (!(state === 'idle' && pressed)) step(charge, dt);
+      [hover, peek, flap, drop, widen, flood].forEach(s => step(s, dt));
+      render(now);
+      raf = requestAnimationFrame(frame);
+    }
+
+    function render(now) {
+      const { vw, vh, fw, fh, cx } = L;
+      const c = clamp(0, charge.x, 1);
+      const sx = 1 + c * .04, sy = 1 - c * .07;   // squashes as it charges
+      const jit = state === 'idle' && c > .7 ? (Math.random() - .5) * (c - .7) * fw * .04 : 0;
+      let fall = 0, tilt = 0;
+      if (tFall) { const t = (now - tFall) / 1000; fall = 2600 * t * t; tilt = 26 * t; }
+      const y = charge.x * fw * .08 - hover.x * fw * .03 + drop.x * L.dropY + fall;
+      bottom = L.top + fh + y;
+      const base = `translate(${jit}px,${y}px) rotate(${tilt}deg) scale(${sx},${sy})`;
+      const f = Math.max(0, flap.x);
+      back.style.transform = base;
+      front.style.transform = base + ` skewX(${-13 * f}deg) scaleY(${1 - .2 * f})`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, vw, vh);
+      const t = state === 'idle' ? 0 : (now - tBurst) / 1000;
+      if (state !== 'idle') beams(t);
+      // Light leaking over the top edge of the front flap.
+      const leak = state === 'idle' ? Math.max(hover.x * .3, peek.x * .45, c) : Math.max(0, 1 - t / .35);
+      if (leak > .005) glow(cx + jit, bottom - fh * .72 * sy * (1 - .2 * f), leak);
+    }
+
+    function quad(a, b, c, d, e, f, g, h) {
+      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f); ctx.lineTo(g, h); ctx.closePath();
+    }
+
+    function beams(t) {
+      const { fw, fh, cx } = L;
+      const yb = bottom - fh * .34;                        // they start inside the folder, behind the front flap
+      const reach = 1 - (1 - Math.min(1, t / .14)) ** 3;   // a thin line shoots up first...
+      const yt = yb + (-60 - yb) * reach;
+      const w = Math.max(.03, widen.x);                    // ...then fans out into three beams
+      const hb = (fw * .4 + flood.x * fw * 2) * w;
+      const ht = hb + (yb - yt) * (.2 + flood.x * 2.8) * w;
+      const X = (half, s) => cx - half + 2 * half * s;
+
+      // Soft white bloom around the fan: only the shadow of an off-screen copy is drawn.
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,255,255,.55)';
+      ctx.shadowBlur = 34 * dpr;
+      ctx.shadowOffsetX = 1e4 * dpr;
+      quad(cx - hb - 1e4, yb, cx + hb - 1e4, yb, cx + ht - 1e4, yt, cx - ht - 1e4, yt);
+      ctx.fill();
+      ctx.restore();
+
+      const drift = Math.sin(t * 1.4) * 22;               // the colours slowly shimmer
+      ctx.lineWidth = 1.25;
+      BEAMS.forEach((stops, i) => {
+        const x0 = X(hb, SPLIT_B[i]), x1 = X(hb, SPLIT_B[i + 1]), x2 = X(ht, SPLIT_T[i + 1]), x3 = X(ht, SPLIT_T[i]);
+        quad(x0, yb, x1, yb, x2, yt, x3, yt);
+        const g = ctx.createLinearGradient(0, -60, 0, yb);
+        stops.forEach(([h, s, l], k) => g.addColorStop(k / 2, `hsl(${h + drift * (i === 1 ? -.6 : 1) * (1 - k * .4)},${s}%,${l}%)`));
+        ctx.fillStyle = g;
+        ctx.fill();
+        const sheen = ctx.createLinearGradient((x0 + x3) / 2, 0, (x1 + x2) / 2, 0);
+        sheen.addColorStop(0, 'rgba(255,255,255,.4)');
+        sheen.addColorStop(.45, 'rgba(255,255,255,0)');
+        sheen.addColorStop(1, 'rgba(255,255,255,.08)');
+        ctx.fillStyle = sheen;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.75)';
+        ctx.beginPath(); ctx.moveTo(x0, yb); ctx.lineTo(x3, yt); ctx.moveTo(x1, yb); ctx.lineTo(x2, yt); ctx.stroke();
+      });
+    }
+
+    function glow(x, y, a) {
+      const r = L.fw * (.45 + .3 * a);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, .45);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, `rgba(255,244,252,${a})`);
+      g.addColorStop(.3, `rgba(255,120,205,${.6 * a})`);
+      g.addColorStop(.65, `rgba(120,170,255,${.22 * a})`);
+      g.addColorStop(1, 'rgba(120,170,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(-r, -r, 2 * r, 2 * r);
+      ctx.restore();
+    }
+
+    function burst(now) {
+      state = 'burst';
+      tBurst = now;
+      pressed = false;
+      flap.to = 1;
+      drop.to = 1;
+      hover.to = 0;
+      hit.style.pointerEvents = 'none';
+      hint.classList.remove('show');
+      FLYERS.forEach((kind, i) => setTimeout(() => launch(kind, i), 150 + i * 48 + Math.random() * 30));
+      setTimeout(() => { tFall = performance.now(); flood.to = 1; }, 1250);
+      setTimeout(enter, 1600);
+    }
+
+    // One piece of the journal shoots up the light and out of the top of the screen.
+    function launch(kind, i) {
+      const { fw, fh, cx } = L;
+      const e = el('div', 'fl');
+      let w, h;
+      if (kind[0] === '#') {
+        w = fw * .34; h = w * .9;
+        e.innerHTML = '<svg viewBox="0 0 100 90"><path d="' + FOLDER_BACK + '" fill="' + kind + '"/>' +
+          '<path d="' + FOLDER_BACK + '" fill="#000" opacity=".22"/><path d="' + FOLDER_FRONT + '" fill="' + kind + '"/></svg>';
+      } else {
+        e.classList.add('fl-' + kind);
+        if (kind === 'sheet') { w = fw * .24; h = w * 1.3; }
+        else if (kind === 'photo') { w = fw * .3; h = w * .78; }
+        else { w = fw * .17; h = w * 1.35; e.style.clipPath = TORN; }
+      }
+      Object.assign(e.style, { width: w + 'px', height: h + 'px' });
+      flyLayer.appendChild(e);
+      const side = (i % 2 ? 1 : -1) * (.2 + Math.random() * .8);
+      const x0 = cx + side * fw * .25, y0 = bottom - fh * .32, y1 = -h * 1.5;
+      const r0 = (Math.random() - .5) * 30, R = (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 170);
+      const kf = [0, .06, .3, .65, 1].map((o, k) => {
+        const y = y0 + (y1 - y0) * o;
+        const x = x0 + (y0 - y) * side * .22 + Math.sin(o * 6 + i) * fw * .08 * o;
+        const s = [.3, .45, 1, 1.06, 1.14][k];
+        return { offset: o, opacity: k ? 1 : 0, transform: `translate(${x - w / 2}px,${y - h / 2}px) rotate(${r0 + R * o}deg) scale(${s})` };
+      });
+      e.animate(kf, { duration: 950 + Math.random() * 300, easing: 'cubic-bezier(.25,.55,.5,1)', fill: 'forwards' })
+        .finished.then(() => e.remove());
+    }
+
+    // The light fades and the cabinet's folders drop in from above, back row first.
+    function enter() {
+      measure();
+      layoutRows();
+      // A short drop with a quick fade-in: the folder bodies are tall, so a long fall would sweep big blocks
+      // of colour across the screen. Most of it happens while the light still covers everything.
+      const DUR = 700, GAP = 40;
+      rows.forEach((r, i) => {
+        const rest = r.el.style.transform;
+        r.el.animate([
+          { transform: `translateY(${rowY(i) - D.vh * .35}px)`, opacity: 0 },
+          { opacity: 1, offset: .35 },
+          { transform: rest, opacity: 1 },
+        ], { duration: DUR, delay: i * GAP, easing: 'cubic-bezier(.2,1.1,.35,1)', fill: 'backwards' });
+      });
+      [navEl, headEl].forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: 500, delay: 350, easing: 'ease-out', fill: 'backwards' }));
+      intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' })
+        .finished.then(cleanup);
+      setTimeout(() => { busy = false; settle(); }, DUR + (rows.length - 1) * GAP);
+    }
+
+    render(t0);
+    raf = requestAnimationFrame(frame);
+  }
+
+  const introEl = $('#intro');
+  if (introEl) runIntro(introEl);
 })();
 </script>
 </body>
