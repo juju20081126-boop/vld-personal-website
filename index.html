@@ -260,7 +260,7 @@ button{font:inherit;color:inherit}
   // Each folder's three papers: sheet = the note, pink = a screenshot, receipt = what got shipped.
   const RELEASES = '<a href="https://github.com/juju20081126-boop/CalenDash-releases" target="_blank" rel="noopener">CalenDash-releases</a>';
   const JOURNAL = {
-    '4-0': {
+    '0-0': {
       tab: 'Week 4', title: 'Beta launch',
       meta: ['Term 1 · Week 04', 'Daily Academic Planner', 'Claude Code · GitHub'],
       preview: 'The Daily Academic Planner gets its first working dashboard.',
@@ -283,7 +283,7 @@ button{font:inherit;color:inherit}
       receipt: { head: ['Daily Academic Planner', 'T1 · Week 04'], status: 'Beta',
         items: [[1, 'beta dashboard'], [1, 'task counters'], [1, 'calendar + feeds'], [1, 'overdue-state fix'], [1, 'github profile'], [0, 'repo + deploy'], [0, 'README']] },
     },
-    '5-0': {
+    '1-0': {
       tab: 'Week 6', title: 'Code, debug, push',
       meta: ['Term 1 · Week 06', 'Daily Academic Planner', 'Claude Code · GitHub'],
       preview: 'A full build day: new features, bug fixes and the first push to GitHub.',
@@ -305,7 +305,7 @@ button{font:inherit;color:inherit}
       receipt: { head: ['Daily Academic Planner', 'T1 · Week 06'], status: 'Pushed',
         items: [[1, 'task tracking'], [1, 'calendar render'], [1, 'email feeds'], [1, 'state-sync bugs'], [1, 'counter edge cases'], [1, 'refactor'], [1, 'push to main'], [0, 'README']] },
     },
-    '6-0': {
+    '2-0': {
       tab: 'Week 7', title: 'Meet CalenDash',
       meta: ['Term 1 · Week 07', 'CalenDash', 'Claude Code · GitHub'],
       preview: 'The planner becomes CalenDash, and the interface is fully built.',
@@ -326,7 +326,7 @@ button{font:inherit;color:inherit}
       receipt: { head: ['CalenDash', 'T1 · Week 07'], status: 'Working',
         items: [[1, 'renamed: CalenDash'], [1, 'interface complete'], [1, 'fixes pushed'], [1, 'README'], [1, 'releases repo']] },
     },
-    '7-0': {
+    '3-0': {
       tab: 'Week 8', title: 'v2.0.1 ships',
       meta: ['Term 1 · Week 08', 'CalenDash 2.0.1', 'Claude Code · GitHub'],
       preview: 'CalenDash 2.0.1 ships for Windows and macOS, plus a Copilot fix.',
@@ -347,6 +347,118 @@ button{font:inherit;color:inherit}
       photo: { src: 'assets/journal/w8-release.webp', w: 1280, h: 775, label: 'Fig. 1 — Release 2.0.1', caption: 'Installers for Windows and macOS on GitHub.' },
       receipt: { head: ['CalenDash 2.0.1', 'T1 · Week 08'], status: 'Released',
         items: [[1, 'windows .exe'], [1, 'macOS .dmg'], [1, 'download page'], [1, 'copilot prompt fix'], [1, 'permission flow'], [1, '184/184 tests']] },
+    },
+    '3-1': {
+      tab: 'Week 10', title: 'The journal goes live',
+      meta: ['Term 1 · Week 10', 'Journal site', 'Claude Code · GitHub'],
+      preview: 'My past journals move onto this site: one folder per week.',
+      lede: 'I moved my past journals onto this site, so every week of the project now lives in one place that anyone can open.',
+      sections: [
+        ['What I built', [
+          'Filed Weeks 4, 6, 7 and 8 as folders, each holding three papers: the note, a screenshot and a checklist of what shipped.',
+          'Papers can be dragged around, with a pile view and a spread view.',
+          'Compressed every screenshot to WebP so the page stays light.',
+        ]],
+        ['Publishing', [
+          'Hosted on GitHub Pages, straight from a public repo.',
+          'Checked the live site in a real browser before sharing the link.',
+          'It is the page you are reading now.',
+        ]],
+      ],
+      src: 'T1_Week_10.pdf',
+      photo: { src: 'assets/journal/w10-journal.webp', w: 1280, h: 719, label: 'Fig. 1 — The journal site', caption: 'Weeks 4 to 8 filed in the cabinet.' },
+      receipt: { head: ['Journal site', 'T1 · Week 10'], status: 'Live',
+        items: [[1, 'weeks 4–8 filed'], [1, '3 papers per week'], [1, 'drag + two views'], [1, 'webp screenshots'], [1, 'github pages'], [1, 'live-site check']] },
+    },
+    '4-0': {
+      tab: 'Week 11', title: 'Fixing the Copilot',
+      meta: ['Term 1 · Week 11', 'CalenDash', 'Claude Code · GitHub'],
+      preview: 'The AI chatbot broke, so I tracked down the cause and fixed it.',
+      lede: 'The AI chatbot inside CalenDash was broken, so this week was all debugging: around 400 lines of code to get it working again.',
+      sections: [
+        ['Tracking down the bug', [
+          'The Copilot kept failing with an intermittent 502 error when it ran through Claude Code.',
+          'Traced the root cause to how the app starts its AI agent ahead of the next message.',
+          'Wrote a failing test first, then the fix, so the bug can’t quietly come back.',
+        ]],
+        ['Also fixed', [
+          'Corrected the Terms of Service for the desktop app, and repaired the installer script.',
+          'Added a warning for when changes can’t be saved because storage is full.',
+          'Updated Electron to 44.10.1 for security fixes (already merged).',
+          'Each fix is its own small pull request. Downloads stay at ' + RELEASES + '.',
+        ]],
+      ],
+      src: 'T1_Week_11.pdf',
+      photo: { src: 'assets/journal/w11-fixes.webp', w: 816, h: 489, label: 'Fig. 1 — The fix list', caption: 'One pull request per fix, beside the code change for the Copilot.' },
+      receipt: { head: ['CalenDash', 'T1 · Week 11'], status: 'In review',
+        items: [[1, 'copilot 502 traced'], [1, 'failing test first'], [1, 'agent start fix'], [1, 'terms of service'], [1, 'installer script'], [1, 'save warning'], [1, 'electron 44.10.1'], [0, 'merge the rest']] },
+    },
+    '5-0': {
+      tab: 'Week 12', title: 'Calendar sync',
+      meta: ['Term 1 · Week 12', 'CalenDash', 'Claude Code · Google sync'],
+      preview: 'CalenDash connects to Google Calendar and school calendars.',
+      lede: 'CalenDash now connects to the calendars students already use, and every sign-in stays private.',
+      sections: [
+        ['Sync features', [
+          'Two-way Google Calendar sync: sign in from the app, and an event added in CalenDash also appears in Google Calendar.',
+          'Paste a calendar link from iCloud, Outlook, Canvas or a school portal and it shows up as a read-only calendar.',
+          'Calendar services block web pages from downloading calendars, so a small helper server runs on the user’s own computer to fetch them and handle the Google sign-in.',
+          'Countdown cards count the days to each upcoming event.',
+        ]],
+        ['Keeping sign-ins private', [
+          'The Google sign-in is saved only on the user’s computer and is never sent to anyone else.',
+          'Private calendar links work like passwords, so they are stored locally with the rest of the planner data.',
+        ]],
+      ],
+      src: 'VLD_Journals_Weeks_12.pdf',
+      photo: { src: 'assets/journal/w12-schedule.webp', w: 1280, h: 800, label: 'Fig. 1 — Schedule', caption: 'A subscribed calendar next to classes and deadlines (sample data).' },
+      receipt: { head: ['CalenDash', 'T1 · Week 12'], status: 'Synced',
+        items: [[1, 'google two-way sync'], [1, 'calendar links'], [1, 'read-only feeds'], [1, 'local helper server'], [1, 'countdown cards'], [1, 'local sign-in'], [1, 'private links']] },
+    },
+    '6-0': {
+      tab: 'Week 13', title: 'The AI Copilot',
+      meta: ['Term 1 · Week 13', 'CalenDash', 'Claude Code · AI Copilot'],
+      preview: 'The Copilot gets three ways to run, and asks before it changes anything.',
+      lede: 'This week went into the AI Copilot, the assistant built into CalenDash that helps students plan their week.',
+      sections: [
+        ['Three ways to power it', [
+          'Your own API key: OpenAI, Anthropic, Google, OpenRouter, Groq, xAI or any OpenAI-compatible service.',
+          'A local model through Ollama, so questions never leave the device.',
+          'An AI agent already installed, such as Claude Code, Codex, Gemini CLI, Antigravity or OpenCode, run read-only in a temporary folder that is deleted afterwards.',
+        ]],
+        ['Useful and safe', [
+          'Each question is sent with a snapshot of the user’s events, tasks, to-dos and classes, so answers fit their real week.',
+          'It can turn assignments from school calendars into tasks and set up classes from their titles.',
+          'It never adds, changes, completes or deletes anything until the user clicks <b>Confirm</b>.',
+          'API keys stay on the user’s computer, are never logged, and go only to the chosen provider.',
+        ]],
+      ],
+      src: 'VLD_Journals_Weeks_13.pdf',
+      photo: { src: 'assets/journal/w13-copilot.webp', w: 1280, h: 800, label: 'Fig. 1 — Confirm card', caption: 'The Copilot shows the task it will add, then waits for Confirm.' },
+      receipt: { head: ['AI Copilot', 'T1 · Week 13'], status: 'Working',
+        items: [[1, 'api keys'], [1, 'local ollama'], [1, 'agent programs'], [1, 'planner context'], [1, 'quick questions'], [1, 'calendar → tasks'], [1, 'confirm card'], [1, 'key privacy']] },
+    },
+    '7-0': {
+      tab: 'Week 14', title: 'Private by design',
+      meta: ['Term 1 · Week 14', 'CalenDash', 'Claude Code · Local-first'],
+      preview: 'Everything stays on your computer, plus a focus timer and shortcuts.',
+      lede: 'CalenDash is local-first: everything is stored on the user’s own computer, with no account and no CalenDash server.',
+      sections: [
+        ['Privacy & data', [
+          'Courses, events, tasks, notes, to-dos and settings are all saved on the user’s computer.',
+          'CalenDash has no server of its own and no user accounts, so there is nothing to sign up for.',
+          'Users can export and back up all of their planner data from Settings, under <i>Your data</i>.',
+        ]],
+        ['Everyday tools', [
+          'A built-in focus timer for timed study sessions.',
+          'Keyboard shortcuts for moving around the planner, with a Shortcuts page that lists them.',
+          'Installed copies check ' + RELEASES + ' on GitHub for new versions.',
+        ]],
+      ],
+      src: 'VLD_Journals_Weeks_14.pdf',
+      photo: { src: 'assets/journal/w14-settings.webp', w: 1280, h: 800, label: 'Fig. 1 — Settings', caption: 'Your data: download a backup, restore one or erase everything.' },
+      receipt: { head: ['CalenDash', 'T1 · Week 14'], status: 'Local-first',
+        items: [[1, 'local storage'], [1, 'no accounts'], [1, 'data backups'], [1, 'focus timer'], [1, 'shortcuts page'], [1, 'update checks']] },
     },
   };
   const entryAt = (ri, p) => JOURNAL[ri + '-' + p];
