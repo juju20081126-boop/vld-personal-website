@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The app: building CalenDash</title>
+<meta name="description" content="CalenDash is a free planner app for students. See what it does, what it looks like, how it is built, and where to download it.">
+<meta name="theme-color" content="#17409c">
+<link rel="icon" type="image/svg+xml" href="assets/calendash-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..700&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Only for this page. */
+.intro .small{margin-top:16px;font-size:18px;line-height:1.5;color:var(--ink)}
+
+/* How it works: three columns, read left to right (top to bottom on a phone). */
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 48px;margin-top:32px}
+.flow > div{border-top:4px solid var(--yellow);padding-top:18px}
+.flow ul{list-style:none;margin-top:14px}
+.flow li + li{margin-top:16px}
+.flow b{display:block}
+.flow li img{margin-bottom:8px;border:1px solid var(--rule);border-radius:8px}
+
+/* The four screens: pick one, then match the numbers on the picture to the notes. */
+.picker{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px}
+.picker button{min-height:52px;padding:10px 26px;border:2px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);
+  font:700 19px/1.2 var(--font);cursor:pointer}
+.picker button:hover{background:var(--wash)}
+.picker button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.screens{overflow:hidden;border:1px solid var(--rule)}
+.screens-in{position:relative;aspect-ratio:16/10}
+.screen{position:absolute;inset:0;visibility:hidden}
+.screen.on{visibility:visible}
+.screen img{width:100%;height:100%;object-fit:cover}
+.pin,.notes li::before{display:grid;place-items:center;border-radius:50%;background:var(--yellow);color:var(--ink);font-weight:800;line-height:1}
+.pin{position:absolute;left:var(--x);top:var(--y);width:28px;height:28px;margin:-14px 0 0 -14px;font-size:17px;
+  box-shadow:0 0 0 2px var(--ink),0 0 0 3px #fff;transition:transform .2s}
+.pin.hot{transform:scale(1.35)}
+.swipe{display:none}
+.about{margin-top:26px}
+.notes{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 40px;margin-top:18px}
+.notes li{counter-increment:n;position:relative;min-height:36px;padding-left:46px}
+.notes li::before{content:counter(n);position:absolute;left:2px;top:1px;width:32px;height:32px;font-size:18px;box-shadow:0 0 0 2px var(--ink)}
+.fine{margin-top:28px}
+
+/* How I build it: a real order, so it is numbered. */
+.steps{list-style:none;counter-reset:s;margin-top:24px;border-top:2px solid var(--ink)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em 10em minmax(0,1fr);gap:4px 16px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--rule)}
+.steps li::before{content:counter(s);font-weight:800;font-size:26px;line-height:1.2;color:var(--blue)}
+.steps h3 + p{margin-top:0}
+
+@media (max-width:720px){
+  .flow{grid-template-columns:minmax(0,1fr);gap:36px}
+  .picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .picker button{padding:10px 8px}
+  .screens{overflow-x:auto}
+  .screens-in{width:720px}
+  .pin{width:23px;height:23px;margin:-11.5px 0 0 -11.5px;font-size:15px}
+  .swipe{display:block;margin-top:10px}
+  .notes{grid-template-columns:minmax(0,1fr)}
+  .steps li{grid-template-columns:1.8em minmax(0,1fr)}
+  .steps p{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){.pin{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/calendash-icon.svg" width="36" height="36" alt="">Building CalenDash</a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="./">Home</a>
+      <a href="course.html">My course</a>
+      <a href="journal.html">Journal</a>
+      <a href="evidence.html">Evidence</a>
+      <a href="bio.html">My bio</a>
+      <a href="calendash.html" aria-current="page">The app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <h1>CalenDash is a planner app for students.</h1>
+    <p>It puts your classes, homework deadlines and calendars on one screen, so you can see what to do next.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/juju20081126-boop/CalenDash/releases/latest" target="_blank" rel="noopener">Download CalenDash</a>
+    </div>
+    <p class="small">Free for Windows and Mac. Version 2.1.0, published 9 December 2026. The button opens a page on GitHub, a website where people store and share code. Choose the file ending in .exe for Windows, or .dmg for Mac.</p>
+  </div></div>
+
+  <section class="part wrap" id="how">
+    <h2>How does it work?</h2>
+    <p>A student’s week is often spread across several places. CalenDash collects it and shows it on one screen.</p>
+    <div class="flow">
+      <div>
+        <h3>You put in</h3>
+        <ul>
+          <li><b>Your classes</b>Your weekly timetable.</li>
+          <li><b>Tasks and deadlines</b>Homework, essays and exams.</li>
+          <li><b>Google Calendar</b>Change an event in one, and it changes in the other.</li>
+          <li><b>Other calendars</b>Outlook, Apple or school calendars. You add them by pasting a link.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>CalenDash saves it</h3>
+        <p style="margin-top:14px">Everything you add is saved on your own computer.</p>
+        <p>You don’t need to create an account, and CalenDash does not keep a copy of your schedule online.</p>
+      </div>
+      <div>
+        <h3>You get</h3>
+        <ul>
+          <li><img src="assets/hero/crop-upnext.webp" width="354" height="132" alt="The Up next card: Office Hours, Friday 11 December." loading="lazy"><b>What’s next</b>The class or event coming up.</li>
+          <li><img src="assets/hero/crop-countdown.webp" width="344" height="158" alt="A countdown card: Essay Draft Due, 14 December, 5 days until." loading="lazy"><b>A countdown to each deadline</b>So nothing arrives as a surprise.</li>
+          <li><img src="assets/hero/crop-confirm.webp" width="354" height="95" alt="The AI helper showing the task it is about to add, with Confirm and Cancel buttons." loading="lazy"><b>An AI helper that asks first</b>It shows you its plan. Nothing changes until you click Confirm.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="part wrap" id="inside">
+    <h2>What does it look like?</h2>
+    <p>Choose one of four screens. Then match the numbers on the picture to the notes under it.</p>
+
+    <div class="picker" role="group" aria-label="Choose a screen">
+      <button type="button" data-view="overview" aria-pressed="true">Overview</button>
+      <button type="button" data-view="schedule" aria-pressed="false">Schedule</button>
+      <button type="button" data-view="dash" aria-pressed="false">Dash</button>
+      <button type="button" data-view="settings" aria-pressed="false">Settings</button>
+    </div>
+
+    <div class="screens">
+      <div class="screens-in">
+        <figure class="screen on" data-view="overview">
+          <img src="assets/hero/overview.webp" width="1440" height="900" alt="CalenDash overview: task progress, what is up next, today’s to-dos, a month calendar and countdown cards for upcoming deadlines." loading="lazy">
+          <span class="pin" style="--x:19.2%;--y:24.7%" aria-hidden="true">1</span>
+          <span class="pin" style="--x:19.2%;--y:60.6%" aria-hidden="true">2</span>
+          <span class="pin" style="--x:46.5%;--y:54.7%" aria-hidden="true">3</span>
+        </figure>
+        <figure class="screen" data-view="schedule">
+          <img src="assets/hero/schedule.webp" width="1440" height="900" alt="CalenDash schedule in month view, with classes, deadlines and a subscribed holiday calendar." loading="lazy">
+          <span class="pin" style="--x:71%;--y:12.6%" aria-hidden="true">1</span>
+          <span class="pin" style="--x:72.2%;--y:67.6%" aria-hidden="true">2</span>
+          <span class="pin" style="--x:48.9%;--y:36.6%" aria-hidden="true">3</span>
+        </figure>
+        <figure class="screen" data-view="dash">
+          <img src="assets/hero/dash.webp" width="1440" height="900" alt="Dash, the AI helper in CalenDash: it answers a question about the week, then shows a task it is about to add, with Confirm and Cancel buttons." loading="lazy">
+          <span class="pin" style="--x:67.5%;--y:17.8%" aria-hidden="true">1</span>
+          <span class="pin" style="--x:53.9%;--y:45.7%" aria-hidden="true">2</span>
+          <span class="pin" style="--x:30.6%;--y:59%" aria-hidden="true">3</span>
+        </figure>
+        <figure class="screen" data-view="settings">
+          <img src="assets/hero/settings.webp" width="1440" height="900" alt="CalenDash settings in dark theme: connected calendars, appearance, and buttons to download or restore a backup." loading="lazy">
+          <span class="pin" style="--x:29.6%;--y:16.8%" aria-hidden="true">1</span>
+          <span class="pin" style="--x:29.6%;--y:59.8%" aria-hidden="true">2</span>
+          <span class="pin" style="--x:29.6%;--y:74.9%" aria-hidden="true">3</span>
+        </figure>
+      </div>
+    </div>
+    <p class="swipe small">Swipe the picture sideways to see all of it.</p>
+
+    <div aria-live="polite">
+      <div class="about" data-view="overview">
+        <h3>Overview is the home screen.</h3>
+        <p>It answers one question: what do I need to do today?</p>
+        <ol class="notes">
+          <li><b>Today.</b> How many tasks are done, what comes next, and today’s to-do list.</li>
+          <li><b>The month.</b> Days with something on them get a coloured dot.</li>
+          <li><b>Countdowns.</b> How many days are left until each deadline or event.</li>
+        </ol>
+      </div>
+      <div class="about" data-view="schedule" hidden>
+        <h3>Schedule is the calendar.</h3>
+        <p>Your own events appear next to the calendars you connect.</p>
+        <ol class="notes">
+          <li><b>Choose what to show.</b> See everything, or only your events, your tasks or one calendar.</li>
+          <li><b>A connected calendar.</b> This one shows public holidays. Google, Outlook and Apple calendars can be added too.</li>
+          <li><b>Deadlines.</b> Work appears on the day it is due.</li>
+        </ol>
+      </div>
+      <div class="about" data-view="dash" hidden>
+        <h3>Dash is the AI helper.</h3>
+        <p>You type a question or a request in plain words. Dash never changes anything without your OK. In earlier versions it was called Copilot.</p>
+        <ol class="notes">
+          <li><b>Ask a question.</b> Dash looks at your own tasks and calendars to answer.</li>
+          <li><b>Ask for a change.</b> Here: “Add a task to prepare for Friday’s econ discussion”.</li>
+          <li><b>Check the plan.</b> Dash shows the exact task it will add. You click Confirm or Cancel.</li>
+        </ol>
+      </div>
+      <div class="about" data-view="settings" hidden>
+        <h3>Settings is where you change how CalenDash works.</h3>
+        <p>You connect calendars, choose light or dark, and look after your saved information.</p>
+        <ol class="notes">
+          <li><b>Connect a calendar.</b> Paste a link from Google, Outlook or Apple Calendar. It updates every 30 minutes.</li>
+          <li><b>Light or dark.</b> This picture uses the dark look.</li>
+          <li><b>Your data.</b> Save a backup copy, bring one back, or erase everything.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="fine small">The names, tasks and events in these pictures are made up. CalenDash also has notes, a focus timer for studying, and keyboard shortcuts.</p>
+  </section>
+
+  <section class="part wrap" id="built">
+    <h2>How do I build it?</h2>
+    <p>I follow the same five steps for each new version. So far I have published 6 versions.</p>
+    <ol class="steps">
+      <li><h3>Plan</h3><p>I decide what the app should do next, and how I will know it works.</p></li>
+      <li><h3>Build</h3><p>I describe the change to Claude Code, an AI coding assistant. It writes code, and I check it before I keep it.</p></li>
+      <li><h3>Test</h3><p>Small programs called automatic checks test the app and point out anything that broke. CalenDash has 244 of them, and all 244 passed on 14 December 2026.</p></li>
+      <li><h3>Publish</h3><p>I put the new version on GitHub for Windows and Mac, so anyone can download it.</p></li>
+      <li><h3>Write it down</h3><p>I record the week in <a href="journal.html">my journal</a>, with proof of what I did.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Made in 2026. I built CalenDash and this site with help from Claude Code, an AI coding assistant. <a href="evidence.html#credits">See all credits</a>.</p>
+</div></footer>
+
+<script>
+(() => {
+  'use strict';
+  // The picker swaps the screenshot, its numbered pins and its notes together.
+  const buttons = [...document.querySelectorAll('.picker button')];
+  const screens = [...document.querySelectorAll('.screen')];
+  const abouts = [...document.querySelectorAll('.about')];
+
+  function show(view) {
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    screens.forEach(s => {
+      const on = s.dataset.view === view;
+      if (on) s.querySelector('img').loading = 'eager';
+      s.classList.toggle('on', on);
+    });
+    abouts.forEach(a => { a.hidden = a.dataset.view !== view; });
+  }
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+
+  // Pointing at a note makes its number on the picture grow, so the two are easy to match.
+  abouts.forEach(a => {
+    const pins = [...document.querySelectorAll('.screen[data-view="' + a.dataset.view + '"] .pin')];
+    [...a.querySelectorAll('.notes li')].forEach((li, i) => {
+      const set = on => { if (pins[i]) pins[i].classList.toggle('hot', on); };
+      li.addEventListener('pointerenter', () => set(true));
+      li.addEventListener('pointerleave', () => set(false));
+    });
+  });
+})();
+</script>
+</body>
+</html>

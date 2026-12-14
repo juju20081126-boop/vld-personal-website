@@ -3,1399 +3,299 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Journal: building CalenDash, Term 1</title>
-<meta name="theme-color" content="#1a1a1a">
+<title>Journal: building CalenDash</title>
+<meta name="description" content="A weekly learning journal, in date order. Every entry answers the same four questions and shows evidence.">
+<meta name="theme-color" content="#17409c">
 <link rel="icon" type="image/svg+xml" href="assets/calendash-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..700&display=swap">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{
-  --bg:#1a1a1a;
-  --line:#2b2b2b;
-  --fg:#ebe8e1;
-  --dim:#a19e97;
-  --yellow-btn:#f5df6f;
-  --display:"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
-  --ui:"Figtree","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
-  --U:1267px;              /* width of the folder stack (set from JS) */
-  --T:45px;                /* tab height (set from JS) */
-  --H:1267px;              /* opened folder height (set from JS) */
-  --S:calc(var(--T) * 1.05);
-  --ease:cubic-bezier(.2,.8,.2,1);
-  --zoom:cubic-bezier(.7,0,.2,1);
-  --paper:#eeebe3;
-  --pink:#d98b9f;
-  --yellow:#f5df6f;
-  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --shL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 45' preserveAspectRatio='none'%3E%3Cpath d='M0 45C11 45 15 39 18.5 29C23.4 15 28 0 44 0V45Z'/%3E%3C/svg%3E");
-  --shR:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 45' preserveAspectRatio='none'%3E%3Cpath d='M44 45C33 45 29 39 25.5 29C20.6 15 16 0 0 0V45Z'/%3E%3C/svg%3E");
-}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scrollbar-gutter:stable;background:var(--bg)}
-body{background:var(--bg);color:var(--fg);min-height:100vh;
-  font-family:var(--ui);-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit}
-
-/* ---------- folder tab shape (shared by index + detail) ---------- */
-.tabshape{
-  -webkit-mask:
-    var(--shL) 0 0 / var(--S) var(--T) no-repeat,
-    linear-gradient(#000,#000) 50% 0 / calc(100% - 2 * var(--S) + 2px) var(--T) no-repeat,
-    var(--shR) 100% 0 / var(--S) var(--T) no-repeat,
-    linear-gradient(#000,#000) 0 100% / 100% 7px no-repeat;
-          mask:
-    var(--shL) 0 0 / var(--S) var(--T) no-repeat,
-    linear-gradient(#000,#000) 50% 0 / calc(100% - 2 * var(--S) + 2px) var(--T) no-repeat,
-    var(--shR) 100% 0 / var(--S) var(--T) no-repeat,
-    linear-gradient(#000,#000) 0 100% / 100% 7px no-repeat;
-}
-.lbl{position:absolute;left:0;right:0;top:0;height:var(--T);display:flex;align-items:center;justify-content:center;
-  font:600 calc(var(--T) * .5)/1 var(--display);letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
-
-/* ---------- index ---------- */
-#index{position:relative;overflow:hidden}
-.nav{position:relative;height:80px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-.nav-in{width:var(--U);display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font:650 22px/1 var(--display);letter-spacing:-.02em}
-.brand img{flex:none;width:40px;height:40px}
-.nav-links{display:flex;align-items:center;gap:clamp(14px,2.1vw,28px);font:500 15px/1 var(--ui)}
-.nav-links a{color:var(--dim);text-decoration:none;white-space:nowrap;transition:color .2s}
-.nav-links a:hover,.nav-links a:focus-visible{color:var(--fg)}
-.nav-links .get{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:6px;
-  background:var(--yellow-btn);color:#1f1d1a;font-weight:600;transition:background .2s}
-.nav-links .get:hover,.nav-links .get:focus-visible{background:#ffe98a;color:#1f1d1a}
-.nav a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.head{width:var(--U);height:calc(var(--U) * .2);margin:0 auto;padding:calc(var(--U) * .05) 0 0 calc(var(--U) * .052)}
-.crumbs{min-height:18px;font:500 14px/1.3 var(--ui);color:var(--dim)}
-.title{font-family:var(--display);font-weight:650;letter-spacing:-.032em;line-height:1}
-.head .title{font-size:calc(var(--U) * .047);margin-top:12px}
-.head .help{margin-top:calc(var(--U) * .012);font:400 clamp(15px,calc(var(--U) * .0155),19px)/1.4 var(--ui);color:#cfcbc2}
-@media (max-width:800px){
-  .nav{height:68px}
-  .brand{font-size:20px}
-  .brand img{width:34px;height:34px}
-  .nav-links .wide{display:none}
-  .head{height:auto;min-height:calc(var(--U) * .2);padding-bottom:18px}
-  .head .title{font-size:max(24px,calc(var(--U) * .047))}
-  .head .help{margin-top:8px}
-}
-
-.stack{position:relative;width:var(--U);margin:0 auto}
-.row{position:absolute;left:0;top:0;width:100%;transform-origin:50% 0;transition:transform .55s var(--ease);will-change:transform}
-.folder{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none}
-.folder .tab{position:absolute;top:0;left:calc(var(--a) * var(--U));width:calc(var(--U) * .304);height:calc(var(--T) + 6px);
-  background:var(--c);pointer-events:auto;cursor:pointer;outline:none}
-.folder .body{position:absolute;left:0;top:calc(var(--T) - 1px);width:100%;height:calc(var(--U) * 1.6);background:var(--c);
-  border-top-right-radius:6px;pointer-events:auto;cursor:pointer}
-.folder .pv{position:absolute;left:calc(var(--U) * .06);right:calc(var(--U) * .09);top:calc(var(--U) * .03);min-height:40px;
-  opacity:0;transition:opacity .35s ease}
-.row.open .folder:first-child .pv,.row:last-child .folder:first-child .pv{opacity:1}
-
-/* ---------- detail ---------- */
-#detail{position:absolute;left:0;top:0;width:100%;overflow:hidden;z-index:10;display:none}
-#detail.show{display:block}
-#detail.flying{position:fixed;inset:0;height:auto!important}
-.dbar{position:fixed;left:0;right:0;top:0;height:56px;background:var(--bg);z-index:40}
-.ibtn{width:26px;height:26px;border:0;border-radius:5px;background:transparent;color:var(--dim);
-  display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
-.ibtn:hover,.ibtn:focus-visible{color:var(--fg);background:#2a2a2a;outline:none}
-.ibtn.on{background:#353535;color:var(--fg)}
-.ibtn svg{width:16px;height:16px}
-.dbar .back{position:absolute;left:calc((100% - var(--U)) / 2 + var(--U) * .052 - 6px);top:15px}
-.dbar .crumbs{position:absolute;left:calc((100% - var(--U)) / 2 + var(--U) * .052 + 30px);top:19px}
-.views{position:absolute;right:calc((100% - var(--U)) / 2 + var(--U) * .1);top:15px;display:flex;gap:6px}
-.dhead{position:absolute;top:56px;left:calc((100% - var(--U)) / 2 + var(--U) * .045);right:calc((100% - var(--U)) / 2);
-  height:calc(var(--H) * .15);display:flex;justify-content:space-between;align-items:flex-start;padding-top:calc(var(--H) * .012)}
-.dhead .title{font-size:calc(var(--H) * .085)}
-.dhead .meta{width:calc(var(--U) * .17);min-height:40px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--fg)}
-
-.board{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
-.board.anim{transition:transform .8s var(--zoom)}
-.panel{position:absolute;inset:0;background:var(--c);border-radius:0 0 6px 0}
-.panel .ptab{position:absolute;left:calc(100% - 1px);top:calc(var(--a) * 100% - var(--T));width:calc(var(--H) * .304);
-  height:calc(var(--T) + 6px);background:var(--c);transform-origin:0 var(--T);transform:rotate(90deg);
-  outline:none;transition:transform .25s var(--ease)}
-.panel:not(.main) .ptab{cursor:pointer}
-.panel:not(.main) .ptab:hover,.panel:not(.main) .ptab:focus-visible{transform:rotate(90deg) translateY(-5px)}
-
-.paper{position:absolute;left:0;top:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
-  filter:drop-shadow(0 1px 1px rgba(0,0,0,.28)) drop-shadow(0 6px 14px rgba(0,0,0,.16));
-  transition:filter .15s ease,scale .25s var(--ease)}
-.paper.anim{transition:transform .8s var(--zoom),filter .15s ease,scale .25s var(--ease)}
-.paper.pressed{filter:drop-shadow(0 1px 1px rgba(0,0,0,.28)) drop-shadow(0 6px 14px rgba(0,0,0,.16)) brightness(.86)}
-.paper.dragging{cursor:grabbing;scale:1.012;
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)) drop-shadow(0 18px 32px rgba(0,0,0,.3))}
-.face{position:absolute;inset:0;background:var(--noise) 0 0 / 200px 200px,var(--pc)}
-.sheet .face{--pc:var(--paper);-webkit-mask-size:100% 100%;mask-size:100% 100%}
-.sheet .rule{position:absolute;left:12%;right:6%;bottom:3%;height:1px;background:rgba(30,30,30,.35)}
-.sheet .perf{position:absolute;right:3.8%;top:6%;height:22%;width:1.5px;
-  background:repeating-linear-gradient(to bottom,rgba(30,30,30,.55) 0 2px,transparent 2px 5px)}
-.pink .face{--pc:var(--pink)}
-.receipt .face{--pc:var(--yellow)}
-.receipt .clip{position:absolute;left:86%;top:24%;width:15%;height:auto;transform:rotate(26deg);transform-origin:50% 30%;
-  filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-.fall{position:absolute;height:0;transform-origin:0 0;pointer-events:none;z-index:30}
-
-/* ---------- journal content (all sizes follow the folder, so text scales with the papers) ---------- */
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
-.pv .k{font:max(10px,calc(var(--U) * .0095))/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;opacity:.72}
-.pv .t{margin-top:calc(var(--U) * .007);font:600 max(16px,calc(var(--U) * .025))/1.1 var(--display);letter-spacing:-.025em}
-.pv .d{margin-top:calc(var(--U) * .005);font-size:max(12px,calc(var(--U) * .0135));line-height:1.35;opacity:.82}
-.dhead .meta div+div{margin-top:2px}
-.dhead .meta div:first-child{color:var(--dim)}
-@media (max-width:800px){.dhead .meta{display:none}}
-
-.ink{position:absolute;color:#1f1d1a;pointer-events:none}
-.ink a{pointer-events:auto;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em;cursor:pointer}
-.ink .k{font:calc(var(--H) * .0108)/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;opacity:.62}
-
-.sheet .ink{left:11.5%;right:9.5%;top:5.5%;bottom:4.6%;font-size:calc(var(--H) * .0172);line-height:1.45}
-.sheet h2{font-family:var(--display);font-weight:650;font-size:calc(var(--H) * .052);line-height:1.02;letter-spacing:-.032em;margin:calc(var(--H) * .01) 0 calc(var(--H) * .016)}
-.sheet .lede{font-size:calc(var(--H) * .0215);line-height:1.36}
-.sheet h3{margin:calc(var(--H) * .036) 0 calc(var(--H) * .012);padding-bottom:calc(var(--H) * .007);
-  border-bottom:1px solid rgba(31,29,26,.2);font:400 calc(var(--H) * .0108)/1.3 ui-monospace,Menlo,Consolas,monospace;
-  letter-spacing:.09em;text-transform:uppercase;color:rgba(31,29,26,.7)}
-.sheet ul{list-style:none}
-.sheet li{position:relative;padding-left:1.25em}
-.sheet li+li{margin-top:calc(var(--H) * .007)}
-.sheet li::before{content:"";position:absolute;left:.1em;top:.74em;width:.55em;border-top:max(1.5px,calc(var(--H) * .0016)) solid rgba(31,29,26,.5)}
-.sheet .src{position:absolute;left:0;bottom:0;font:calc(var(--H) * .0095)/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;opacity:.48}
-
-.pink .ink{left:5.5%;right:5.5%;top:5.6%}
-.pink img{display:block;width:100%;height:auto;max-height:calc(var(--H) * .37);object-fit:cover;object-position:50% 0;
-  margin-top:calc(var(--H) * .012);border:calc(var(--H) * .006) solid #f7f4ee;box-shadow:0 1px 2px rgba(0,0,0,.28)}
-.pink figcaption{margin-top:calc(var(--H) * .013);font-style:italic;font-size:calc(var(--H) * .0178);line-height:1.3}
-
-.receipt .ink{left:10%;right:13%;top:15%;font:calc(var(--H) * .0097)/1.45 ui-monospace,Menlo,Consolas,monospace}
-.receipt .hd{text-align:center;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.receipt .hd+.hd{font-weight:400;opacity:.7}
-.receipt hr{border:0;border-top:1px dashed rgba(31,29,26,.55);margin:calc(var(--H) * .006) 0}
-.receipt .it{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.receipt .it.todo{opacity:.55}
-.receipt .tot{display:flex;justify-content:space-between;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-
-/* ---------- intro: press and hold the folder; it bursts open into the cabinet ---------- */
-#intro{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:hidden;touch-action:none;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#intro canvas{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.if-back,.if-front{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;transform-origin:50% 100%;
-  pointer-events:none;will-change:transform}
-.if-back{z-index:1}
-.if-fly{position:absolute;inset:0;z-index:3;pointer-events:none}
-.if-front{z-index:4;filter:drop-shadow(0 -1px 1.5px rgba(110,60,0,.4))}
-.if-hit{position:absolute;z-index:5;border:0;border-radius:16px;background:transparent;cursor:pointer;
-  -webkit-tap-highlight-color:transparent}
-.if-hit:focus{outline:none}
-.if-hit:focus-visible{outline:1.5px solid var(--dim);outline-offset:2px}
-.if-hint{position:absolute;left:16px;right:16px;z-index:5;display:flex;flex-direction:column;align-items:center;
-  text-align:center;color:var(--fg);pointer-events:none;opacity:0;transition:opacity .45s var(--ease)}
-.if-hint.show{opacity:1}
-.if-arrow{width:20px;height:20px;color:#ffcf1f;animation:ifBob 1.6s ease-in-out infinite;transition:opacity .25s}
-@keyframes ifBob{50%{transform:translateY(-5px)}}
-.if-h1{margin-top:6px;font:600 21px/1.25 var(--display);letter-spacing:-.02em}
-.if-h2{margin-top:5px;max-width:30em;font:15px/1.45 var(--ui);color:var(--dim)}
-.if-h2:empty{display:none}
-.if-hint.holding .if-arrow{opacity:0}
-.fl{position:absolute;left:0;top:0;will-change:transform,opacity;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
-.fl svg{display:block;width:100%;height:100%;overflow:visible}
-.fl-sheet{background:repeating-linear-gradient(to bottom,transparent 0 9%,rgba(31,29,26,.2) 9% 10%) 60% 62%/70% 72% no-repeat,var(--paper)}
-.fl-photo{background:var(--pink)}
-.fl-photo::after{content:"";position:absolute;left:9%;right:9%;top:10%;bottom:27%;
-  background:linear-gradient(160deg,#8394a9,#3f4b5c);box-shadow:0 0 0 2px #f7f4ee}
-.fl-receipt{background:repeating-linear-gradient(to bottom,transparent 0 12%,rgba(31,29,26,.3) 12% 14%) 50% 70%/66% 64% no-repeat,var(--yellow)}
-
-@media (prefers-reduced-motion:reduce){
-  .row,.board.anim,.paper.anim,.panel .ptab{transition-duration:.01ms!important}
-  .if-arrow{animation:none}
-}
+.weeks td:first-child{width:6.5em}
+.weeks td:nth-child(2){width:11em;white-space:nowrap}
+.entry .proof .shot{max-width:820px}
+.entry .proof .shots .shot{max-width:none}
+.links{margin-top:18px}
+.up{margin-top:24px;font-size:17px}
 </style>
 </head>
 <body>
-
-<div id="intro">
-  <svg class="if-back" viewBox="0 0 100 90" aria-hidden="true"></svg>
-  <canvas aria-hidden="true"></canvas>
-  <div class="if-fly" aria-hidden="true"></div>
-  <svg class="if-front" viewBox="0 0 100 90" aria-hidden="true"></svg>
-  <button class="if-hit" aria-label="Open the journal: press and hold the folder"></button>
-  <div class="if-hint" aria-hidden="true"></div>
-</div>
-
-<div id="index">
-  <header class="nav">
-    <div class="nav-in">
-      <a class="brand" href="./" aria-label="CalenDash, back to the front page"><img src="assets/calendash-icon.svg" width="40" height="40" alt="">CalenDash</a>
-      <nav class="nav-links" aria-label="Site">
-        <a href="./">About<span class="wide"> the project</span></a>
-        <a class="get" href="https://github.com/juju20081126-boop/CalenDash-releases/releases/latest" target="_blank" rel="noopener">Download</a>
-      </nav>
-    </div>
-  </header>
-  <section class="head">
-    <div class="crumbs">Journal</div>
-    <h1 class="title">Term 1: building CalenDash</h1>
-    <p class="help">Each folder is one week of the project. Click a tab to open it.</p>
-  </section>
-  <div class="stack" id="stack"></div>
-</div>
-
-<div id="detail" aria-live="polite">
-  <div class="dbar">
-    <button class="ibtn back" aria-label="Back to all folders">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3.5M7.5 3.5 3 8l4.5 4.5"/></svg>
-    </button>
-    <div class="crumbs"></div>
-    <div class="views">
-      <button class="ibtn on" data-view="pile" aria-label="Pile view">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="4.5" width="8.5" height="9.5" rx="1.2"/><path d="M5.5 2h7.3c.7 0 1.2.5 1.2 1.2V11"/></svg>
-      </button>
-      <button class="ibtn" data-view="spread" aria-label="Spread view">
-        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5.2" height="5.2" rx="1"/><rect x="8.8" y="2" width="5.2" height="5.2" rx="1"/><rect x="2" y="8.8" width="5.2" height="5.2" rx="1"/><rect x="8.8" y="8.8" width="5.2" height="5.2" rx="1"/></svg>
-      </button>
-    </div>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/calendash-icon.svg" width="36" height="36" alt="">Building CalenDash</a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="./">Home</a>
+      <a href="course.html">My course</a>
+      <a href="journal.html" aria-current="page">Journal</a>
+      <a href="evidence.html">Evidence</a>
+      <a href="bio.html">My bio</a>
+      <a href="calendash.html">The app</a>
+    </nav>
   </div>
-  <section class="dhead">
-    <h1 class="title"></h1>
-    <div class="meta"></div>
+</header>
+
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <h1>My weekly journal</h1>
+    <p>I have this class every Monday. Every entry starts with what changed since last time, then answers the same four questions.</p>
+  </div></div>
+
+  <section class="part wrap" id="weeks">
+    <h2>Choose a week</h2>
+    <table class="log weeks">
+      <thead><tr><th scope="col">Week</th><th scope="col">Date (2026)</th><th scope="col">What it was about</th></tr></thead>
+      <tbody>
+        <tr><td class="d"><a href="#week-1">Weeks 1 to 3</a></td><td>31 August to 14 September</td><td>How the course works, and choosing my project</td></tr>
+        <tr><td class="d"><a href="#week-4">Week 4</a></td><td>21 September</td><td>The first working version</td></tr>
+        <tr><td class="d">Week 5</td><td>28 September</td><td>No class: public holiday in Taiwan</td></tr>
+        <tr><td class="d"><a href="#week-6">Week 6</a></td><td>5 October</td><td>A full day of building</td></tr>
+        <tr><td class="d"><a href="#week-7">Week 7</a></td><td>12 October</td><td>The planner becomes CalenDash</td></tr>
+        <tr><td class="d"><a href="#week-8">Week 8</a></td><td>19 October</td><td>Anyone can install it</td></tr>
+        <tr><td class="d">Week 9</td><td>26 October</td><td>No class: public holiday in Taiwan</td></tr>
+        <tr><td class="d"><a href="#week-10">Week 10</a></td><td>2 November</td><td>My journal goes online</td></tr>
+        <tr><td class="d"><a href="#week-11">Week 11</a></td><td>9 November</td><td>Why did the AI helper keep failing?</td></tr>
+        <tr><td class="d"><a href="#week-12">Week 12</a></td><td>16 November</td><td>Putting the fixes together</td></tr>
+        <tr><td class="d"><a href="#week-13">Week 13</a></td><td>23 November</td><td>A new design for the AI helper</td></tr>
+        <tr><td class="d"><a href="#week-14">Week 14</a></td><td>30 November</td><td>Keeping everything private</td></tr>
+        <tr><td class="d"><a href="#week-15">Week 15</a></td><td>7 December</td><td>Version 2.1.0 and a clearer website</td></tr>
+        <tr><td class="d"><a href="#week-16">Week 16</a></td><td>14 December</td><td>Checking this site against the rubric</td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:18px">For the third question I give myself a score on the course’s scale: 100, 89, 79 or 69, where 100 is the best.</p>
+    <p class="small">What I did each week comes from the notes I wrote that term and from CalenDash’s dated history. I added my scores and reflections for the earlier weeks in December 2026, when I rebuilt this journal.</p>
   </section>
-  <div class="board" id="board"></div>
-</div>
 
-<script>
-(() => {
-  'use strict';
-
-  // Each row is one level of the cabinet; colours are listed front (tab 1) to back (tab 3).
-  const ROWS = [
-    ['#6c0a44'],
-    ['#e8582a', '#3a1d8b', '#0a0a0a'],
-    ['#0e7864'],
-    ['#d51f27', '#1f4bd6'],
-    ['#5a1b71', '#ef2c2c', '#fde52f'],
-    ['#1f4bd6'],
-    ['#c13c7d', '#fde52f'],
-    ['#1f4bd6'],
-  ];
-  const TAB_A = [0, .32, .635];   // tab offsets as a fraction of the stack width
-  const RATIO = 1.515;            // opened folder: width / height
-
-  // Paper sizes & positions in units of the opened folder's height.
-  const PAPERS = {
-    sheet:   { w: .747, h: .969, pile: { x: .731, y: .026, r: 0 },  spread: { x: .736, y: .026, r: 0 } },
-    pink:    { w: .687, h: .53,  pile: { x: .730, y: .346, r: 0 },  spread: { x: .026, y: .031, r: 0 } },
-    receipt: { w: .237, h: .282, pile: { x: 1.18, y: .404, r: -2 }, spread: { x: .244, y: .646, r: -3 } },
-  };
-
-  // Journal entries, keyed "row-folder" (row 0 is the back of the cabinet, row 7 the front).
-  // Each folder's three papers: sheet = the note, pink = a screenshot, receipt = what got shipped.
-  const RELEASES = '<a href="https://github.com/juju20081126-boop/CalenDash-releases" target="_blank" rel="noopener">CalenDash-releases</a>';
-  const JOURNAL = {
-    '0-0': {
-      tab: 'Week 4', title: 'Beta launch',
-      meta: ['Term 1 · Week 04', 'Daily Academic Planner', 'Claude Code · GitHub'],
-      preview: 'The Daily Academic Planner gets its first working dashboard.',
-      lede: 'The Daily Academic Planner went live as a beta: one dashboard for my tasks, assignments, classes and school email.',
-      sections: [
-        ['Built with Claude Code', [
-          'Scaffolded the UI: task-progress counters, the calendar layout and the integration feeds.',
-          'Fixed state bugs so task counts and overdue flags update in real time.',
-          'Kept the code structure clean so new features can slot in later.',
-        ]],
-        ['Publishing plan', [
-          'GitHub profile is set up: <b>juju20081126-boop</b>.',
-          'Create a <i>daily-academic-planner</i> repo and commit the code.',
-          'Host it live with GitHub Pages (or Vercel / Netlify).',
-          'Write a README with setup steps, features and screenshots.',
-        ]],
-      ],
-      src: 'T1_Week_4.pdf',
-      photo: { src: 'assets/journal/w4-dashboard.webp', w: 1280, h: 680, label: 'Fig. 1 — Beta dashboard', caption: 'Tasks, to-dos and the calendar on one screen.' },
-      receipt: { head: ['Daily Academic Planner', 'T1 · Week 04'], status: 'Beta',
-        items: [[1, 'beta dashboard'], [1, 'task counters'], [1, 'calendar + feeds'], [1, 'overdue-state fix'], [1, 'github profile'], [0, 'repo + deploy'], [0, 'README']] },
-    },
-    '1-0': {
-      tab: 'Week 6', title: 'Code, debug, push',
-      meta: ['Term 1 · Week 06', 'Daily Academic Planner', 'Claude Code · GitHub'],
-      preview: 'A full build day: new features, bug fixes and the first push to GitHub.',
-      lede: 'A full day of hands-on building: writing core features, chasing down bugs and pushing the planner to GitHub.',
-      sections: [
-        ['Coding with Claude Code', [
-          'Wrote modular components for task tracking, calendar rendering and email feeds.',
-          'Fixed state-sync bugs, task-counter edge cases and layout rendering issues.',
-          'Refactored for performance and maintainability before committing.',
-        ]],
-        ['Shipped to GitHub', [
-          'Tested the fixes, then committed them to <i>daily-academic-planner</i> with clear messages.',
-          'Pushed the main branch online: a remote backup, and ready for deployment.',
-          'Still to do: a proper README with setup steps, features and screenshots.',
-        ]],
-      ],
-      src: 'T1_Week_6.pdf',
-      photo: { src: 'assets/journal/w6-github.webp', w: 1011, h: 616, label: 'Fig. 1 — GitHub profile', caption: 'My GitHub profile, home of the planner repo.' },
-      receipt: { head: ['Daily Academic Planner', 'T1 · Week 06'], status: 'Pushed',
-        items: [[1, 'task tracking'], [1, 'calendar render'], [1, 'email feeds'], [1, 'state-sync bugs'], [1, 'counter edge cases'], [1, 'refactor'], [1, 'push to main'], [0, 'README']] },
-    },
-    '2-0': {
-      tab: 'Week 7', title: 'Meet CalenDash',
-      meta: ['Term 1 · Week 07', 'CalenDash', 'Claude Code · GitHub'],
-      preview: 'The planner becomes CalenDash, and the interface is fully built.',
-      lede: 'The planner has a new name, CalenDash, and its interface is now fully built and working.',
-      sections: [
-        ['This week', [
-          'Kept building core features and troubleshooting the details with Claude Code.',
-          'Tested the fixes, committed them and pushed the main branch to GitHub.',
-          'Wrote the README: setup steps, a feature list and screenshots.',
-        ]],
-        ['Get the app', [
-          'Downloads live at ' + RELEASES + ' on GitHub.',
-          'This journal is its own project, separate from CalenDash.',
-        ]],
-      ],
-      src: 'T1_Week_7.pdf',
-      photo: { src: 'assets/journal/w7-calendash.webp', w: 1280, h: 709, label: 'Fig. 1 — CalenDash overview', caption: 'Task progress, what’s up next and the week’s schedule.' },
-      receipt: { head: ['CalenDash', 'T1 · Week 07'], status: 'Working',
-        items: [[1, 'renamed: CalenDash'], [1, 'interface complete'], [1, 'fixes pushed'], [1, 'README'], [1, 'releases repo']] },
-    },
-    '3-0': {
-      tab: 'Week 8', title: 'v2.0.1 ships',
-      meta: ['Term 1 · Week 08', 'CalenDash 2.0.1', 'Claude Code · GitHub'],
-      preview: 'CalenDash 2.0.1 ships for Windows and macOS, plus a Copilot fix.',
-      lede: 'CalenDash 2.0.1 is out: an installable release that anyone can download and try.',
-      sections: [
-        ['The release', [
-          'Built and published v2.0.1 on GitHub: a Windows installer (.exe) and a universal macOS .dmg.',
-          'The release adds a download page, terms and install steps.',
-          'Get it from ' + RELEASES + '.',
-        ]],
-        ['Building & debugging', [
-          'Implemented major interface features and worked through backend logic with Claude Code.',
-          'Fixed how the built-in AI Copilot handles prompts and permissions: changes go through a confirm card, and it says what it <i>will</i> do, never that it’s already done.',
-          'All 184 tests pass, lint clean; rebuilt and reinstalled the desktop app to test it live.',
-        ]],
-      ],
-      src: 'T1_Week_8.pdf',
-      photo: { src: 'assets/journal/w8-release.webp', w: 1280, h: 775, label: 'Fig. 1 — Release 2.0.1', caption: 'Installers for Windows and macOS on GitHub.' },
-      receipt: { head: ['CalenDash 2.0.1', 'T1 · Week 08'], status: 'Released',
-        items: [[1, 'windows .exe'], [1, 'macOS .dmg'], [1, 'download page'], [1, 'copilot prompt fix'], [1, 'permission flow'], [1, '184/184 tests']] },
-    },
-    '3-1': {
-      tab: 'Week 10', title: 'The journal goes live',
-      meta: ['Term 1 · Week 10', 'Journal site', 'Claude Code · GitHub'],
-      preview: 'My past journals move onto this site: one folder per week.',
-      lede: 'I moved my past journals onto this site, so every week of the project now lives in one place that anyone can open.',
-      sections: [
-        ['What I built', [
-          'Filed Weeks 4, 6, 7 and 8 as folders, each holding three papers: the note, a screenshot and a checklist of what shipped.',
-          'Papers can be dragged around, with a pile view and a spread view.',
-          'Compressed every screenshot to WebP so the page stays light.',
-        ]],
-        ['Publishing', [
-          'Hosted on GitHub Pages, straight from a public repo.',
-          'Checked the live site in a real browser before sharing the link.',
-          'It is the page you are reading now.',
-        ]],
-      ],
-      src: 'T1_Week_10.pdf',
-      photo: { src: 'assets/journal/w10-journal.webp', w: 1280, h: 719, label: 'Fig. 1 — The journal site', caption: 'Weeks 4 to 8 filed in the cabinet.' },
-      receipt: { head: ['Journal site', 'T1 · Week 10'], status: 'Live',
-        items: [[1, 'weeks 4–8 filed'], [1, '3 papers per week'], [1, 'drag + two views'], [1, 'webp screenshots'], [1, 'github pages'], [1, 'live-site check']] },
-    },
-    '4-0': {
-      tab: 'Week 11', title: 'Fixing the Copilot',
-      meta: ['Term 1 · Week 11', 'CalenDash', 'Claude Code · GitHub'],
-      preview: 'The AI chatbot broke, so I tracked down the cause and fixed it.',
-      lede: 'The AI chatbot inside CalenDash was broken, so this week was all debugging: around 400 lines of code to get it working again.',
-      sections: [
-        ['Tracking down the bug', [
-          'The Copilot kept failing with an intermittent 502 error when it ran through Claude Code.',
-          'Traced the root cause to how the app starts its AI agent ahead of the next message.',
-          'Wrote a failing test first, then the fix, so the bug can’t quietly come back.',
-        ]],
-        ['Also fixed', [
-          'Corrected the Terms of Service for the desktop app, and repaired the installer script.',
-          'Added a warning for when changes can’t be saved because storage is full.',
-          'Updated Electron to 44.10.1 for security fixes (already merged).',
-          'Each fix is its own small pull request. Downloads stay at ' + RELEASES + '.',
-        ]],
-      ],
-      src: 'T1_Week_11.pdf',
-      photo: { src: 'assets/journal/w11-fixes.webp', w: 816, h: 489, label: 'Fig. 1 — The fix list', caption: 'One pull request per fix, beside the code change for the Copilot.' },
-      receipt: { head: ['CalenDash', 'T1 · Week 11'], status: 'In review',
-        items: [[1, 'copilot 502 traced'], [1, 'failing test first'], [1, 'agent start fix'], [1, 'terms of service'], [1, 'installer script'], [1, 'save warning'], [1, 'electron 44.10.1'], [0, 'merge the rest']] },
-    },
-    '5-0': {
-      tab: 'Week 12', title: 'Calendar sync',
-      meta: ['Term 1 · Week 12', 'CalenDash', 'Claude Code · Google sync'],
-      preview: 'CalenDash connects to Google Calendar and school calendars.',
-      lede: 'CalenDash now connects to the calendars students already use, and every sign-in stays private.',
-      sections: [
-        ['Sync features', [
-          'Two-way Google Calendar sync: sign in from the app, and an event added in CalenDash also appears in Google Calendar.',
-          'Paste a calendar link from iCloud, Outlook, Canvas or a school portal and it shows up as a read-only calendar.',
-          'Calendar services block web pages from downloading calendars, so a small helper server runs on the user’s own computer to fetch them and handle the Google sign-in.',
-          'Countdown cards count the days to each upcoming event.',
-        ]],
-        ['Keeping sign-ins private', [
-          'The Google sign-in is saved only on the user’s computer and is never sent to anyone else.',
-          'Private calendar links work like passwords, so they are stored locally with the rest of the planner data.',
-        ]],
-      ],
-      src: 'VLD_Journals_Weeks_12.pdf',
-      photo: { src: 'assets/journal/w12-schedule.webp', w: 1280, h: 800, label: 'Fig. 1 — Schedule', caption: 'A subscribed calendar next to classes and deadlines (sample data).' },
-      receipt: { head: ['CalenDash', 'T1 · Week 12'], status: 'Synced',
-        items: [[1, 'google two-way sync'], [1, 'calendar links'], [1, 'read-only feeds'], [1, 'local helper server'], [1, 'countdown cards'], [1, 'local sign-in'], [1, 'private links']] },
-    },
-    '6-0': {
-      tab: 'Week 13', title: 'The AI Copilot',
-      meta: ['Term 1 · Week 13', 'CalenDash', 'Claude Code · AI Copilot'],
-      preview: 'The Copilot gets three ways to run, and asks before it changes anything.',
-      lede: 'This week went into the AI Copilot, the assistant built into CalenDash that helps students plan their week.',
-      sections: [
-        ['Three ways to power it', [
-          'Your own API key: OpenAI, Anthropic, Google, OpenRouter, Groq, xAI or any OpenAI-compatible service.',
-          'A local model through Ollama, so questions never leave the device.',
-          'An AI agent already installed, such as Claude Code, Codex, Gemini CLI, Antigravity or OpenCode, run read-only in a temporary folder that is deleted afterwards.',
-        ]],
-        ['Useful and safe', [
-          'Each question is sent with a snapshot of the user’s events, tasks, to-dos and classes, so answers fit their real week.',
-          'It can turn assignments from school calendars into tasks and set up classes from their titles.',
-          'It never adds, changes, completes or deletes anything until the user clicks <b>Confirm</b>.',
-          'API keys stay on the user’s computer, are never logged, and go only to the chosen provider.',
-        ]],
-      ],
-      src: 'VLD_Journals_Weeks_13.pdf',
-      photo: { src: 'assets/journal/w13-copilot.webp', w: 1280, h: 800, label: 'Fig. 1 — Confirm card', caption: 'The Copilot shows the task it will add, then waits for Confirm.' },
-      receipt: { head: ['AI Copilot', 'T1 · Week 13'], status: 'Working',
-        items: [[1, 'api keys'], [1, 'local ollama'], [1, 'agent programs'], [1, 'planner context'], [1, 'quick questions'], [1, 'calendar → tasks'], [1, 'confirm card'], [1, 'key privacy']] },
-    },
-    '7-0': {
-      tab: 'Week 14', title: 'Private by design',
-      meta: ['Term 1 · Week 14', 'CalenDash', 'Claude Code · Local-first'],
-      preview: 'Everything stays on your computer, plus a focus timer and shortcuts.',
-      lede: 'CalenDash is local-first: everything is stored on the user’s own computer, with no account and no CalenDash server.',
-      sections: [
-        ['Privacy & data', [
-          'Courses, events, tasks, notes, to-dos and settings are all saved on the user’s computer.',
-          'CalenDash has no server of its own and no user accounts, so there is nothing to sign up for.',
-          'Users can export and back up all of their planner data from Settings, under <i>Your data</i>.',
-        ]],
-        ['Everyday tools', [
-          'A built-in focus timer for timed study sessions.',
-          'Keyboard shortcuts for moving around the planner, with a Shortcuts page that lists them.',
-          'Installed copies check ' + RELEASES + ' on GitHub for new versions.',
-        ]],
-      ],
-      src: 'VLD_Journals_Weeks_14.pdf',
-      photo: { src: 'assets/journal/w14-settings.webp', w: 1280, h: 800, label: 'Fig. 1 — Settings', caption: 'Your data: download a backup, restore one or erase everything.' },
-      receipt: { head: ['CalenDash', 'T1 · Week 14'], status: 'Local-first',
-        items: [[1, 'local storage'], [1, 'no accounts'], [1, 'data backups'], [1, 'focus timer'], [1, 'shortcuts page'], [1, 'update checks']] },
-    },
-  };
-  const entryAt = (ri, p) => JOURNAL[ri + '-' + p];
-
-  const INK = {
-    sheet: e => '<div class="ink"><div class="k">' + e.meta[0] + '</div><h2>' + e.title + '</h2><p class="lede">' + e.lede + '</p>' +
-      e.sections.map(([h, items]) => '<h3>' + h + '</h3><ul>' + items.map(t => '<li>' + t + '</li>').join('') + '</ul>').join('') +
-      '<div class="src">Summarized from ' + e.src + '</div></div>',
-    pink: e => '<figure class="ink"><div class="k">' + e.photo.label + '</div>' +
-      '<img src="' + e.photo.src + '" width="' + e.photo.w + '" height="' + e.photo.h + '" alt="' + e.photo.label.replace(/^Fig\. 1 — /, '') + '" draggable="false">' +
-      '<figcaption>' + e.photo.caption + '</figcaption></figure>',
-    receipt: e => '<div class="ink">' + e.receipt.head.map(h => '<div class="hd">' + h + '</div>').join('') + '<hr>' +
-      e.receipt.items.map(([done, t]) => '<div class="it' + (done ? '' : ' todo') + '">' + (done ? '✓ ' : '○ ') + t + '</div>').join('') +
-      '<hr><div class="tot"><span>Status</span><span>' + e.receipt.status + '</span></div></div>',
-  };
-
-  const CLIP_SVG = '<svg class="clip" viewBox="0 0 32 92" fill="none" stroke-linecap="round">' +
-    '<path d="M11 28V70a5 5 0 0 0 10 0V12a8.5 8.5 0 0 0-17 0v64a12 12 0 0 0 24 0V24" stroke="#7b7d82" stroke-width="2.4"/>' +
-    '<path d="M11 28V70a5 5 0 0 0 10 0V12a8.5 8.5 0 0 0-17 0v64a12 12 0 0 0 24 0V24" stroke="#dcdde0" stroke-width=".8" transform="translate(-.5 -.5)"/></svg>';
-
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ms = v => (RM ? 1 : v);
-  const $ = s => document.querySelector(s);
-  const root = document.documentElement;
-  const indexEl = $('#index'), navEl = $('#index .nav'), headEl = $('#index .head'), stack = $('#stack');
-  const detail = $('#detail'), board = $('#board'), dbar = $('#detail .dbar'), dhead = $('#detail .dhead');
-  const backBtn = $('#detail .back');
-  const dCrumbs = $('#detail .dbar .crumbs'), dTitle = $('#detail .dhead .title'), dMeta = $('#detail .dhead .meta');
-  const viewBtns = [...document.querySelectorAll('.views button')];
-
-  let D = {}, rows = [], open = -1, busy = false, isOpen = false, view = 'pile';
-  let cur = null;                   // the open row: { ri, main, folders: [{ p, key, panel, papers, receipt, zTop }] }
-  let anims = [], chromeAnims = [], viewTimer = 0, queued = null, resizePending = false;
-  const saved = new Map();          // paper positions remembered per folder
-
-  const clamp = (a, v, b) => Math.max(a, Math.min(b, v));
-  const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
-
-  function measure() {
-    const vw = root.clientWidth, vh = window.innerHeight;
-    // Size from both width and height so short/wide windows keep the same framing as the reference.
-    const U = vw <= 800 ? vw - 32 : Math.min(vw * .792, vh * 1.15, 1500);
-    const T = clamp(22, U * .0355, 56);
-    // The opened folder fits its height to the window: title area + ~70% of the folder in view.
-    const H = Math.min(U, Math.max(240, (vh - 56) / .9));
-    D = {
-      vw, vh, U, T,
-      step: T * 1.29,
-      E: Math.max(U * .11, T * 3),
-      lastBody: U * .34,
-      H, W: H * RATIO,
-      Tb: (T * H) / U,             // tab height on the opened folder (same proportions as the stack)
-      Tf: 56 + H * .193,
-    };
-    root.style.setProperty('--U', U + 'px');
-    root.style.setProperty('--T', T + 'px');
-    root.style.setProperty('--H', H + 'px');
-  }
-
-  // Run an action now, or right after the current animation if one is playing.
-  function request(fn) { if (busy) queued = fn; else fn(); }
-  function settle() {
-    busy = false;
-    if (resizePending) { resizePending = false; onResize(); }
-    const q = queued;
-    queued = null;
-    if (q) q();
-  }
-
-  /* ---------------- index: folder stack ---------------- */
-  function buildStack() {
-    ROWS.forEach((colors, i) => {
-      const row = el('div', 'row');
-      row.dataset.i = i;
-      const folders = colors.map((c, p) => {
-        const f = el('div', 'folder');
-        f.dataset.p = p;
-        f.style.setProperty('--c', c);
-        f.style.setProperty('--a', TAB_A[p]);
-        f.style.zIndex = 3 - p;
-        f.innerHTML = '<div class="tab tabshape" tabindex="0" role="button" aria-label="Open folder"><span class="lbl"></span></div>' +
-                      '<div class="body"><div class="pv"></div></div>';
-        const e = entryAt(i, p);
-        if (e) {
-          f.querySelector('.lbl').textContent = e.tab;
-          f.querySelector('.tab').setAttribute('aria-label', 'Open ' + e.tab + ': ' + e.title);
-          f.querySelector('.pv').innerHTML = '<div class="k">' + e.meta[0] + ' · ' + e.meta[1] + '</div>' +
-            '<div class="t">' + e.title + '</div><div class="d">' + e.preview + '</div>';
-        }
-        row.appendChild(f);
-        return f;
-      });
-      stack.appendChild(row);
-      rows.push({ el: row, folders });
-    });
-  }
-
-  const rowY = i => i * D.step + (open >= 0 && i > open ? D.E : 0);
-
-  function layoutRows() {
-    rows.forEach((r, i) => {
-      const s = open < 0 ? 1 : i === open ? 1.002 : i > open ? 1.005 : 1;
-      r.el.style.transform = `translateY(${rowY(i)}px) scale(${s})`;
-      r.el.classList.toggle('open', i === open);
-    });
-    stack.style.height = ((rows.length - 1) * D.step + D.T + D.lastBody + D.E) + 'px';
-  }
-
-  function setOpen(i) {
-    if (busy || isOpen || i === open) return;
-    open = i;
-    layoutRows();
-  }
-
-  const folderTarget = t => {
-    const f = t.closest('.folder');
-    return f && [+f.closest('.row').dataset.i, +f.dataset.p];
-  };
-  stack.addEventListener('pointerover', e => {
-    const r = e.target.closest('.row');
-    if (r) setOpen(+r.dataset.i);
-  });
-  stack.addEventListener('pointerleave', () => setOpen(-1));
-  stack.addEventListener('focusin', e => {
-    const r = e.target.closest('.row');
-    if (r) setOpen(+r.dataset.i);
-  });
-  stack.addEventListener('click', e => {
-    const t = folderTarget(e.target);
-    if (t) openDetail(...t);
-  });
-  stack.addEventListener('keydown', e => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('tab')) {
-      e.preventDefault();
-      openDetail(...folderTarget(e.target));
-    }
-  });
-
-  /* ---------------- detail: opened folder ---------------- */
-  // Torn top edge for the receipt (seeded so it is the same every time).
-  function tornEdge(seed) {
-    let s = seed;
-    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const pts = [];
-    for (let x = 0; x <= 100; x += 2.5) pts.push(`${x}% ${(1 + rnd() * 4.5).toFixed(2)}%`);
-    pts.push('100% 100%', '0 100%');
-    return `polygon(${pts.join(',')})`;
-  }
-  const TORN = tornEdge(7);
-
-  // Punched holes are real cut-outs (whatever is underneath shows through).
-  const HOLES = (() => {
-    const w = 747, h = 969, r = 7.2, cx = 30;
-    let d = `M0 0H${w}V${h}H0Z`;
-    for (let k = 0; k < 9; k++) {
-      const cy = (h * (k + .5)) / 9;
-      d += `M${cx} ${(cy - r).toFixed(1)}a${r} ${r} 0 1 0 0 ${2 * r}a${r} ${r} 0 1 0 0 ${-2 * r}Z`;
-    }
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path fill-rule="evenodd" d="${d}"/></svg>`;
-    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-  })();
-
-  function makePaper(id, parent, entry) {
-    const e = el('div', 'paper ' + id);
-    if (id === 'sheet') {
-      e.innerHTML = '<div class="face"><i class="perf"></i><i class="rule"></i></div>';
-      e.firstChild.style.webkitMaskImage = e.firstChild.style.maskImage = HOLES;
-    } else if (id === 'receipt') {
-      e.innerHTML = '<div class="face"></div>' + CLIP_SVG;
-      e.firstChild.style.clipPath = TORN;
-    } else {
-      e.innerHTML = '<div class="face"></div>';
-    }
-    // Writing sits on top of the paper but under the paper clip.
-    if (entry) e.firstChild.insertAdjacentHTML('afterend', INK[id](entry));
-    parent.appendChild(e);
-    return e;
-  }
-
-  // Every folder in the row becomes a panel; each panel carries its own papers.
-  function buildBoard(ri, pi) {
-    board.innerHTML = '';
-    const folders = ROWS[ri].map((c, p) => {
-      const panel = el('div', 'panel');
-      panel.dataset.p = p;
-      panel.style.setProperty('--c', c);
-      panel.style.setProperty('--a', TAB_A[p]);
-      panel.innerHTML = '<div class="ptab tabshape" role="button"><span class="lbl"></span></div>';
-      board.appendChild(panel);
-      const entry = entryAt(ri, p);
-      if (entry) panel.querySelector('.lbl').textContent = entry.tab;
-
-      const key = ri + '-' + p, mem = saved.get(key);
-      let zTop = 0;
-      const papers = Object.entries(PAPERS).map(([id, cfg], k) => {
-        const m = mem && mem.papers[id];
-        const q = {
-          id, cfg, el: makePaper(id, panel, entry),
-          z: m ? m.z : k + 1,
-          pos: m ? { pile: { ...m.pos.pile }, spread: { ...m.pos.spread } } : { pile: { ...cfg.pile }, spread: { ...cfg.spread } },
-        };
-        zTop = Math.max(zTop, q.z);
-        return q;
-      });
-      const receipt = papers.find(q => q.id === 'receipt');
-      receipt.attached = mem ? mem.attached : true;   // clipped to the pink sheet until pulled off
-      return { p, key, panel, papers, receipt, zTop };
-    });
-    cur = { ri, main: pi, folders };
-    setMain(pi);
-    // Folders that sat in front of the clicked one drop away; their tabs tuck back in later.
-    folders.forEach(f => { if (f.p < pi) f.panel.style.transform = `translateX(${-(D.Tb + 10)}px)`; });
-    sizeBoard();
-  }
-
-  function setMain(p) {
-    cur.main = p;
-    cur.folders.forEach(f => {
-      const isMain = f.p === p;
-      const tab = f.panel.querySelector('.ptab');
-      f.panel.classList.toggle('main', isMain);
-      f.panel.style.zIndex = isMain ? 3 : 1;
-      tab.tabIndex = isMain ? -1 : 0;
-      if (isMain) tab.removeAttribute('aria-label');
-      else tab.setAttribute('aria-label', 'Switch to this folder');
-    });
-    // Header follows whichever folder is on top.
-    const e = entryAt(cur.ri, p);
-    dCrumbs.textContent = e ? 'Journal / Term 1 / ' + e.tab : '';
-    dTitle.textContent = e ? e.title : '';
-    dMeta.innerHTML = e ? e.meta.map(m => '<div>' + m + '</div>').join('') : '';
-  }
-
-  const allPapers = () => (cur ? cur.folders.flatMap(f => f.papers) : []);
-  const folderOf = p => cur.folders.find(f => f.p === p);
-
-  function remember() {
-    if (!cur) return;
-    cur.folders.forEach(f => {
-      const papers = {};
-      f.papers.forEach(q => (papers[q.id] = { z: q.z, pos: { pile: { ...q.pos.pile }, spread: { ...q.pos.spread } } }));
-      saved.set(f.key, { papers, attached: f.receipt.attached });
-    });
-  }
-
-  function sizeBoard() {
-    board.style.width = D.W + 'px';
-    board.style.height = D.H + 'px';
-    board.style.setProperty('--H', D.H + 'px');
-    board.style.setProperty('--T', D.Tb + 'px');
-    board.style.setProperty('--S', D.Tb * 1.05 + 'px');
-    allPapers().forEach(placePaper);
-  }
-
-  function placePaper(q) {
-    const v = q.pos[view], H = D.H;
-    q.el.style.width = q.cfg.w * H + 'px';
-    q.el.style.height = q.cfg.h * H + 'px';
-    q.el.style.transform = `translate(${v.x * H}px, ${v.y * H}px) rotate(${v.r}deg)`;
-    q.el.style.zIndex = q.z;
-  }
-
-  function viewT(v) {
-    const { vw, vh, U, Tb, W, H, Tf } = D;
-    if (v === 'pile') return { cx: (vw + U) / 2 - Tb - W / 2, cy: Tf + H / 2, s: 1 };
-    const top = Tf - H * .03, m = Math.max(16, vw * .075);
-    const s = Math.max(.2, Math.min((vw - 2 * m) / (W + Tb), (vh - top - 48) / H));
-    return { cx: vw / 2 - (Tb * s) / 2, cy: top + (H * s) / 2, s };
-  }
-  const tf = (cx, cy, deg, s) => `translate(${cx - D.W / 2}px, ${cy - D.H / 2}px) rotate(${deg}deg) scale(${s})`;
-  const docH = v => {
-    if (v === 'pile') return D.Tf + D.H * 1.07;
-    const t = viewT('spread');
-    return Math.max(D.vh, t.cy + (D.H * t.s) / 2 + 48);
-  };
-
-  // Where a folder of the stack sits on screen, expressed as an opened-folder transform.
-  function stackPose(R, p) {
-    const b = R.folders[p].querySelector('.body').getBoundingClientRect();
-    const s0 = b.width / D.H;
-    return tf(b.left + b.width / 2, b.top + (D.W * s0) / 2, -90, s0);
-  }
-
-  function fallGroup(R, pi) {
-    if (pi === 0) return null;
-    const r = R.el.getBoundingClientRect();
-    const g = el('div', 'fall');
-    Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
-    for (let p = 0; p < pi; p++) g.appendChild(R.folders[p].cloneNode(true));
-    detail.appendChild(g);
-    return g;
-  }
-  const fallKF = () => [
-    { transform: 'none' },
-    { transform: `translate(${-D.vw * .02}px, ${D.vh * .08}px) rotate(16deg)`, offset: .22 },
-    { transform: `translate(${-D.vw * .12}px, ${D.vh * 1.2}px) rotate(28deg)` },
-  ];
-
-  /* ---------------- stack -> folder ---------------- */
-  function openDetail(ri, pi, fromHistory) {
-    if (busy || isOpen) return;
-    busy = true;
-    view = 'pile';
-    syncButtons();
-    if (!fromHistory) history.pushState({ detail: 1, ri, pi }, '', '#folder');
-
-    const R = rows[ri];
-    const k0 = stackPose(R, pi);
-    indexEl.style.minHeight = (window.scrollY + D.vh) + 'px';
-
-    // Phase 1 — the rest of the cabinet clears out.
-    rows.forEach((r, i) => {
-      if (i < ri) {
-        anims.push(r.el.animate([{ transform: `translateY(${rowY(ri)}px)`, opacity: 0 }],
-          { duration: ms(300), delay: ms((ri - 1 - i) * 50), easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }));
-      } else if (i > ri) {
-        anims.push(r.el.animate([{ transform: `translateY(${rowY(i) + D.vh * 1.15}px)` }],
-          { duration: ms(560), delay: ms((i - ri - 1) * 45), easing: 'cubic-bezier(.55,0,.85,.4)', fill: 'forwards' }));
-      }
-    });
-    anims.push(navEl.animate([{ opacity: 0, transform: 'translateY(-12px)' }], { duration: ms(280), easing: 'ease-out', fill: 'forwards' }));
-    anims.push(headEl.animate([{ opacity: 0 }], { duration: ms(240), easing: 'ease-out', fill: 'forwards' }));
-
-    // Phase 2 — the folder is pulled out and swung 90° into the reading position.
-    setTimeout(async () => {
-      buildBoard(ri, pi);
-      detail.style.height = '';
-      detail.classList.add('show', 'flying');
-      board.style.transform = k0;
-      const fin = viewT('pile');
-      const k1 = tf(fin.cx, fin.cy, 0, 1);
-
-      const fall = fallGroup(R, pi);
-      R.el.style.visibility = 'hidden';
-
-      const swing = board.animate([{ transform: k0 }, { transform: k1 }],
-        { duration: ms(850), easing: 'cubic-bezier(.33,1,.68,1)', fill: 'forwards' });
-      // Papers are hidden behind the falling folders anyway; only fade them when nothing covers them.
-      if (pi === 0) folderOf(pi).papers.forEach(q => q.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(180), easing: 'ease-out', fill: 'backwards' }));
-      [dbar, dhead].forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }],
-        { duration: ms(420), delay: ms(250), easing: 'ease-out', fill: 'backwards' }));
-      const waits = [swing.finished];
-      if (fall) waits.push(fall.animate(fallKF(), { duration: ms(900), easing: 'cubic-bezier(.4,0,.7,.45)', fill: 'forwards' }).finished);
-
-      await swing.finished;
-      board.style.transform = k1;
-      swing.cancel();
-
-      // Tabs of the folders that fell away tuck back in behind the open folder.
-      await Promise.all(cur.folders.filter(f => f.p < pi).map(f => {
-        const a = f.panel.animate([{ transform: 'none' }], { duration: ms(420), easing: 'cubic-bezier(.33,1,.68,1)', fill: 'forwards' });
-        return a.finished.then(() => { f.panel.style.transform = ''; a.cancel(); });
-      }).concat(waits));
-      if (fall) fall.remove();
-
-      // Hand over from the fixed overlay to a normal scrolling page.
-      indexEl.hidden = true;
-      detail.classList.remove('flying');
-      window.scrollTo(0, 0);
-      detail.style.height = docH('pile') + 'px';
-      isOpen = true;
-      settle();
-    }, ms(300));
-  }
-
-  /* ---------------- folder -> stack (the opening, played backwards) ---------------- */
-  async function closeDetail() {
-    if (!isOpen || busy) return;
-    busy = true;
-    clearTimeout(viewTimer);
-    remember();
-    const ri = cur.ri, pi = cur.main, R = rows[ri];
-    const papers = allPapers();
-    board.classList.remove('anim');
-    papers.forEach(q => q.el.classList.remove('anim', 'pressed', 'dragging'));
-
-    // Freeze the folder where it is on screen and hand it to the fixed overlay.
-    const t = viewT(view), sy = window.scrollY;
-    const kNow = tf(t.cx, t.cy - sy, 0, t.s);
-    board.style.transform = kNow;
-    if (sy > 0) dhead.style.visibility = 'hidden';
-
-    // Lay the cabinet out at rest while it is still hidden (so the hover transition doesn't kick in);
-    // everything but this row starts "away" and comes back.
-    anims.forEach(a => a.cancel());
-    anims = [];
-    open = -1;
-    layoutRows();
-    R.el.style.visibility = 'hidden';
-    indexEl.style.minHeight = D.vh + 'px';
-    detail.classList.add('flying');
-    indexEl.hidden = false;
-    window.scrollTo(0, 0);
-    const kEnd = stackPose(R, pi);
-
-    const START = 120, SWING = 700, LAND = START + SWING;
-    chromeAnims = [dbar, dhead].map(e => e.animate([{ opacity: 0 }], { duration: ms(220), easing: 'ease-out', fill: 'forwards' }));
-    cur.folders.forEach(f => {
-      if (f.p < pi) f.panel.animate([{ transform: `translateX(${-(D.Tb + 10)}px)` }], { duration: ms(240), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-    });
-    const swing = board.animate([{ transform: kNow }, { transform: kEnd }],
-      { duration: ms(SWING), delay: ms(START), easing: 'cubic-bezier(.5,0,.25,1)', fill: 'forwards' });
-    papers.forEach(q => q.el.animate([{ opacity: 0 }], { duration: ms(150), delay: ms(LAND - 150), fill: 'forwards' }));
-
-    // Folders that were in front rise back up over it.
-    const fall = fallGroup(R, pi);
-    if (fall) fall.animate(fallKF().reverse().map((k, n) => ({ ...k, offset: n === 1 ? .78 : undefined })),
-      { duration: ms(640), delay: ms(LAND - 640), easing: 'cubic-bezier(.25,.6,.35,1)', fill: 'both' });
-
-    rows.forEach((r, i) => {
-      if (i === ri) return;
-      const rest = r.el.style.transform;
-      if (i < ri) {
-        anims.push(r.el.animate([{ transform: `translateY(${rowY(ri)}px)`, opacity: 0 }, { transform: rest, opacity: 1 }],
-          { duration: ms(420), delay: ms(LAND - 380 + (ri - 1 - i) * 50), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-      } else {
-        // Rows below come back only once the folder has landed (the overlay would hide them otherwise).
-        anims.push(r.el.animate([{ transform: `translateY(${rowY(i) + D.vh * 1.15}px)` }, { transform: rest }],
-          { duration: ms(520), delay: ms(LAND + 20 + (i - ri - 1) * 45), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-      }
-    });
-    [navEl, headEl].forEach(e => anims.push(e.animate([{ opacity: 0 }, { opacity: 1 }],
-      { duration: ms(400), delay: ms(LAND - 300), easing: 'ease-out', fill: 'backwards' })));
-
-    await swing.finished;
-    R.el.style.visibility = '';
-    if (fall) fall.remove();
-    detail.classList.remove('show', 'flying');
-    board.innerHTML = '';
-    board.style.transform = '';
-    swing.cancel();
-    chromeAnims.forEach(a => a.cancel());
-    chromeAnims = [];
-    dhead.style.visibility = '';
-    cur = null;
-    isOpen = false;
-    view = 'pile';
-    syncButtons();
-
-    await Promise.all(anims.map(a => a.finished.catch(() => {})));
-    anims = [];
-    indexEl.style.minHeight = '';
-    settle();
-  }
-
-  /* ---------------- switching between folders of the same row ---------------- */
-  async function switchTo(p) {
-    if (busy || !isOpen || !cur || p === cur.main) return;
-    busy = true;
-    clearTimeout(viewTimer);
-    const B = folderOf(p);
-    const pulled = `translateX(${D.H * .36}px) rotate(.8deg)`;
-    // Pull the folder out by its tab, drop it on top, slide it back in.
-    const pull = B.panel.animate([{ transform: 'none' }, { transform: pulled }],
-      { duration: ms(320), easing: 'cubic-bezier(.25,.8,.4,1)', fill: 'forwards' });
-    await pull.finished;
-    setMain(p);
-    const push = B.panel.animate([{ transform: pulled }, { transform: 'none' }],
-      { duration: ms(480), easing: 'cubic-bezier(.6,0,.3,1)' });
-    pull.cancel();
-    await push.finished;
-    if (history.state && history.state.detail) history.replaceState({ detail: 1, ri: cur.ri, pi: p }, '', '#folder');
-    settle();
-  }
-
-  board.addEventListener('click', e => {
-    const tab = e.target.closest('.ptab');
-    if (tab) switchTo(+tab.closest('.panel').dataset.p);
-  });
-  board.addEventListener('keydown', e => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ptab')) {
-      e.preventDefault();
-      switchTo(+e.target.closest('.panel').dataset.p);
-    }
-  });
-
-  /* ---------------- navigation ---------------- */
-  function goBack() {
-    if (!isOpen && !busy) return;
-    if (history.state && history.state.detail) history.back();
-    else request(closeDetail);
-  }
-  backBtn.addEventListener('click', goBack);
-  addEventListener('keydown', e => { if (e.key === 'Escape') goBack(); });
-  addEventListener('popstate', e => {
-    const s = e.state;
-    if (s && s.detail) { if (!isOpen) request(() => openDetail(s.ri, s.pi, true)); }
-    else request(closeDetail);
-  });
-
-  /* ---------------- pile / spread views ---------------- */
-  function syncButtons() {
-    viewBtns.forEach(b => b.classList.toggle('on', b.dataset.view === view));
-  }
-
-  function applyView(animate) {
-    const t = viewT(view), papers = allPapers();
-    clearTimeout(viewTimer);
-    board.classList.toggle('anim', animate);
-    papers.forEach(q => q.el.classList.toggle('anim', animate));
-    board.style.transform = tf(t.cx, t.cy, 0, t.s);
-    papers.forEach(placePaper);
-    const h = docH(view);
-    if (!animate) { detail.style.height = h + 'px'; return; }
-    if (h > detail.offsetHeight) detail.style.height = h + 'px';
-    viewTimer = setTimeout(() => {
-      board.classList.remove('anim');
-      papers.forEach(q => q.el.classList.remove('anim'));
-      detail.style.height = h + 'px';
-    }, ms(850));
-  }
-
-  viewBtns.forEach(b => b.addEventListener('click', () => {
-    if (!isOpen || busy || b.dataset.view === view) return;
-    view = b.dataset.view;
-    syncButtons();
-    applyView(true);
-    if (view === 'spread') window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
-  }));
-
-  /* ---------------- dragging papers ---------------- */
-  function raise(f, q) {
-    q.z = ++f.zTop;
-    if (q.id === 'pink' && f.receipt.attached && view === 'pile') f.receipt.z = ++f.zTop;
-    f.papers.forEach(placePaper);
-  }
-
-  board.addEventListener('pointerdown', e => {
-    const pe = e.target.closest('.paper');
-    if (!pe || busy || !isOpen || e.target.closest('a')) return;   // links on a paper stay clickable
-    const f = cur.folders.find(x => x.panel.contains(pe));
-    const q = f.papers.find(x => x.el === pe);
-    e.preventDefault();
-    pe.setPointerCapture(e.pointerId);
-    clearTimeout(viewTimer);
-    board.classList.remove('anim');
-    allPapers().forEach(x => x.el.classList.remove('anim'));
-    raise(f, q);
-
-    const rc = f.receipt;
-    const vt = viewT(view), scale = vt.s * D.H;
-    // The part of the folder that is actually on screen (in pile view it runs off the left edge).
-    const boardLeft = vt.cx - (D.W * vt.s) / 2;
-    const visL = Math.max(0, -boardLeft / scale), visR = Math.min(RATIO, (D.vw - boardLeft) / scale);
-    const sx = e.clientX, sy = e.clientY;
-    const q0 = { ...q.pos[view] };
-    const carry = q.id === 'pink' && rc.attached && view === 'pile' ? { ...rc.pos.pile } : null;
-    let moved = false;
-    pe.classList.add('pressed');
-
-    const move = ev => {
-      if (!moved) {
-        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 3) return;
-        moved = true;
-        pe.classList.remove('pressed');
-        pe.classList.add('dragging');
-        if (carry) rc.el.classList.add('dragging');
-        if (q === rc) rc.attached = false;
-      }
-      // Keep at least a corner of every paper on the visible folder so nothing gets lost off-screen.
-      const v = q.pos[view], { w, h } = q.cfg;
-      v.x = clamp(visL - w * .8, q0.x + (ev.clientX - sx) / scale, visR - w * .2);
-      v.y = clamp(-h * .6, q0.y + (ev.clientY - sy) / scale, 1 - h * .2);
-      placePaper(q);
-      if (carry) {
-        rc.pos.pile.x = carry.x + (v.x - q0.x);
-        rc.pos.pile.y = carry.y + (v.y - q0.y);
-        placePaper(rc);
-      }
-    };
-    const up = () => {
-      pe.classList.remove('pressed', 'dragging');
-      rc.el.classList.remove('dragging');
-      pe.removeEventListener('pointermove', move);
-      pe.removeEventListener('pointerup', up);
-      pe.removeEventListener('pointercancel', up);
-    };
-    pe.addEventListener('pointermove', move);
-    pe.addEventListener('pointerup', up);
-    pe.addEventListener('pointercancel', up);
-  });
-
-  /* ---------------- boot ---------------- */
-  function onResize() {
-    if (busy) { resizePending = true; return; }
-    measure();
-    layoutRows();
-    if (isOpen) { sizeBoard(); applyView(false); }
-  }
-  addEventListener('resize', onResize);
-
-  if (location.hash === '#folder') history.replaceState(null, '', location.pathname + location.search);
-  measure();
-  buildStack();
-  layoutRows();
-  // Warm the screenshots so they are ready by the time a folder swings open.
-  Object.values(JOURNAL).forEach(e => { new Image().src = e.photo.src; });
-
-  /* ---------------- intro: press and hold the folder; it bursts open into the cabinet ---------------- */
-  // Folder outline in a 100 x 90 box: the back with its tab, and the front flap (taller on the right).
-  const FOLDER_BACK = 'M6 0H38C46 0 49 12 57 12H94Q100 12 100 18V84Q100 90 94 90H6Q0 90 0 84V6Q0 0 6 0Z';
-  const FOLDER_FRONT = 'M6 33H46C54 33 57 24 65 24H94Q100 24 100 30V84Q100 90 94 90H6Q0 90 0 84V39Q0 33 6 33Z';
-  // What flies out: little folders in the cabinet's colours, note sheets, photos and receipts.
-  const FLYERS = ['#e8582a', 'sheet', '#1f4bd6', 'receipt', '#0e7864', 'photo', '#c13c7d', 'sheet',
-                  '#3a1d8b', '#fde52f', 'receipt', '#d51f27', 'photo', 'sheet', '#6c0a44'];
-  // The three beams of light; colours run top -> middle -> bottom as [hue, saturation, lightness].
-  const BEAMS = [
-    [[332, 100, 62], [322, 100, 80], [252, 100, 80]],
-    [[296, 88, 56], [326, 100, 62], [318, 100, 54]],
-    [[204, 100, 56], [162, 88, 52], [72, 100, 64]],
-  ];
-  const SPLIT_B = [0, .33, .69, 1], SPLIT_T = [0, .3, .68, 1];   // where the beams meet, at the bottom and the top
-
-  function runIntro(intro) {
-    const cvs = intro.querySelector('canvas'), ctx = cvs.getContext('2d');
-    const back = intro.querySelector('.if-back'), front = intro.querySelector('.if-front');
-    const hit = intro.querySelector('.if-hit'), hint = intro.querySelector('.if-hint');
-    const flyLayer = intro.querySelector('.if-fly');
-    back.innerHTML = '<path d="' + FOLDER_BACK + '" fill="#e3a20a"/>';
-    front.innerHTML = '<defs><linearGradient id="ifFront" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffd83f"/><stop offset="1" stop-color="#ffc400"/></linearGradient></defs>' +
-      '<path d="' + FOLDER_FRONT + '" fill="url(#ifFront)"/>';
-
-    let L = {}, dpr = 1, raf = 0;
-    function layout() {
-      const vw = intro.clientWidth, vh = intro.clientHeight;
-      const fw = clamp(92, Math.min(vw * .13, vh * .17), 150), fh = fw * .9;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      cvs.width = Math.round(vw * dpr);
-      cvs.height = Math.round(vh * dpr);
-      L = { vw, vh, fw, fh, cx: vw / 2, top: vh * .5 - fh / 2, dropY: vh * .09 };
-      [back, front].forEach(e => Object.assign(e.style,
-        { width: fw + 'px', height: fh + 'px', left: L.cx - fw / 2 + 'px', top: L.top + 'px' }));
-      const pad = 18;
-      Object.assign(hit.style, { left: L.cx - fw / 2 - pad + 'px', top: L.top - pad + 'px',
-        width: fw + 2 * pad + 'px', height: fh + 2 * pad + 'px' });
-      hint.style.top = L.top + fh + 18 + 'px';
-    }
-    function press() { pressed = true; hint.classList.add('holding'); say(TXT.hold); }
-    function letGo() {
-      if (!pressed) return;
-      pressed = false;
-      hint.classList.remove('holding');
-      if (state === 'idle') say(TXT.early);
-    }
-    function cleanup() {
-      cancelAnimationFrame(raf);
-      removeEventListener('resize', layout);
-      removeEventListener('blur', letGo);
-      intro.remove();
-      root.style.overflow = '';
-      indexEl.inert = false;
-    }
-
-    // The cabinet waits underneath until the folder has burst.
-    busy = true;
-    root.style.overflow = 'hidden';
-    indexEl.inert = true;
-    window.scrollTo(0, 0);
-    layout();
-    addEventListener('resize', layout);
-
-    // Instructions under the folder, written for someone who rarely uses a computer.
-    // They change while the folder is held, and if it is let go too early.
-    const touch = !matchMedia('(pointer: fine)').matches;
-    const TXT = RM ? {
-      idle: [touch ? 'Tap the folder to open' : 'Click the folder to open', ''],
-    } : {
-      idle: ['Press and hold the folder',
-        touch ? 'Keep your finger on it until it opens.' : 'Put your mouse on it, then hold the button down until it opens.'],
-      hold: ['Keep holding…', 'Don’t let go yet.'],
-      early: ['Almost! Hold it a little longer',
-        touch ? 'Keep your finger on it until it opens.' : 'Hold the mouse button down until it opens.'],
-    };
-    hint.innerHTML = '<svg class="if-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-      'stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10 8 5.5l4.5 4.5"/></svg>' +
-      '<p class="if-h1"></p><p class="if-h2"></p>';
-    const h1 = hint.querySelector('.if-h1'), h2 = hint.querySelector('.if-h2');
-    const say = ([a, b]) => { h1.textContent = a; h2.textContent = b; };
-    say(TXT.idle);
-    setTimeout(() => hint.classList.add('show'), RM ? 0 : 700);
-
-    if (RM) {
-      // Reduced motion: no burst, a plain click (or Enter / Space) fades straight into the cabinet.
-      hit.addEventListener('click', () => {
-        hit.disabled = true;
-        intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' })
-          .finished.then(() => { cleanup(); busy = false; settle(); });
-      }, { once: true });
-      return;
-    }
-
-    // Springs (response in seconds, damping ratio), integrated in small fixed steps.
-    const spring = (response, damping) => ({ x: 0, v: 0, to: 0, response, damping });
-    const step = (s, dt) => {
-      const k = (2 * Math.PI / s.response) ** 2, c = (4 * Math.PI * s.damping) / s.response;
-      for (let left = dt; left > 1e-6; left -= 1 / 240) {
-        const h = Math.min(left, 1 / 240);
-        s.v += (-k * (s.x - s.to) - c * s.v) * h;
-        s.x += s.v * h;
-      }
-    };
-    const HOLD = 1.1;                    // seconds of holding before it bursts
-    const charge = spring(.36, .42);     // 0..1 while held; let go early and it springs back with a little bounce
-    const hover = spring(.3, 1);
-    const peek = spring(.35, .8);        // every few seconds the flap lifts a touch, so the folder looks openable
-    const flap = spring(.3, .48);        // front flap: 0 closed .. 1 tipped open
-    const drop = spring(.5, .9);         // the folder settles lower to make room for the light
-    const widen = spring(.34, .62);      // the beams fan out
-    const flood = spring(.45, 1);        // ...then sweep over the whole screen
-
-    let state = 'idle', pressed = false, tBurst = 0, tFall = 0, bottom = 0;
-    const t0 = performance.now();
-    let last = t0;
-
-    hit.addEventListener('pointerdown', e => {
-      if (state !== 'idle' || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      e.preventDefault();
-      try { hit.setPointerCapture(e.pointerId); } catch (_) {}
-      press();
-    });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => hit.addEventListener(t, letGo));
-    hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover.to = 1; });
-    hit.addEventListener('pointerleave', () => { hover.to = 0; });
-    hit.addEventListener('contextmenu', e => e.preventDefault());
-    hit.addEventListener('keydown', e => {
-      if (e.key !== ' ' && e.key !== 'Enter') return;
-      e.preventDefault();
-      if (state === 'idle') press();
-    });
-    hit.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') letGo(); });
-    addEventListener('blur', letGo);
-
-    function frame(now) {
-      const dt = Math.min(.05, (now - last) / 1000);
-      last = now;
-      if (state === 'idle') {
-        const since = (now - t0) / 1000 - 1.2;
-        peek.to = since > 0 && since % 4.2 < .5 && !pressed && !hover.to ? 1 : 0;
-        flap.to = Math.max(hover.x * .12, peek.x * .2, charge.x * .16);
-        if (pressed) {
-          charge.x = Math.min(1, charge.x + dt / HOLD);
-          charge.v = 0;
-          if (charge.x >= 1) burst(now);
-        }
-      } else if (now - tBurst > 90) widen.to = 1;
-      if (!(state === 'idle' && pressed)) step(charge, dt);
-      [hover, peek, flap, drop, widen, flood].forEach(s => step(s, dt));
-      render(now);
-      raf = requestAnimationFrame(frame);
-    }
-
-    function render(now) {
-      const { vw, vh, fw, fh, cx } = L;
-      const c = clamp(0, charge.x, 1);
-      const sx = 1 + c * .04, sy = 1 - c * .07;   // squashes as it charges
-      const jit = state === 'idle' && c > .7 ? (Math.random() - .5) * (c - .7) * fw * .04 : 0;
-      let fall = 0, tilt = 0;
-      if (tFall) { const t = (now - tFall) / 1000; fall = 2600 * t * t; tilt = 26 * t; }
-      const y = charge.x * fw * .08 - hover.x * fw * .03 + drop.x * L.dropY + fall;
-      bottom = L.top + fh + y;
-      const base = `translate(${jit}px,${y}px) rotate(${tilt}deg) scale(${sx},${sy})`;
-      const f = Math.max(0, flap.x);
-      back.style.transform = base;
-      front.style.transform = base + ` skewX(${-13 * f}deg) scaleY(${1 - .2 * f})`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, vw, vh);
-      const t = state === 'idle' ? 0 : (now - tBurst) / 1000;
-      if (state !== 'idle') beams(t);
-      // Light leaking over the top edge of the front flap.
-      const leak = state === 'idle' ? Math.max(hover.x * .3, peek.x * .45, c) : Math.max(0, 1 - t / .35);
-      if (leak > .005) glow(cx + jit, bottom - fh * .72 * sy * (1 - .2 * f), leak);
-    }
-
-    function quad(a, b, c, d, e, f, g, h) {
-      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f); ctx.lineTo(g, h); ctx.closePath();
-    }
-
-    function beams(t) {
-      const { fw, fh, cx } = L;
-      const yb = bottom - fh * .34;                        // they start inside the folder, behind the front flap
-      const reach = 1 - (1 - Math.min(1, t / .14)) ** 3;   // a thin line shoots up first...
-      const yt = yb + (-60 - yb) * reach;
-      const w = Math.max(.03, widen.x);                    // ...then fans out into three beams
-      const hb = (fw * .4 + flood.x * fw * 2) * w;
-      const ht = hb + (yb - yt) * (.2 + flood.x * 2.8) * w;
-      const X = (half, s) => cx - half + 2 * half * s;
-
-      // Soft white bloom around the fan: only the shadow of an off-screen copy is drawn.
-      ctx.save();
-      ctx.shadowColor = 'rgba(255,255,255,.55)';
-      ctx.shadowBlur = 34 * dpr;
-      ctx.shadowOffsetX = 1e4 * dpr;
-      quad(cx - hb - 1e4, yb, cx + hb - 1e4, yb, cx + ht - 1e4, yt, cx - ht - 1e4, yt);
-      ctx.fill();
-      ctx.restore();
-
-      const drift = Math.sin(t * 1.4) * 22;               // the colours slowly shimmer
-      ctx.lineWidth = 1.25;
-      BEAMS.forEach((stops, i) => {
-        const x0 = X(hb, SPLIT_B[i]), x1 = X(hb, SPLIT_B[i + 1]), x2 = X(ht, SPLIT_T[i + 1]), x3 = X(ht, SPLIT_T[i]);
-        quad(x0, yb, x1, yb, x2, yt, x3, yt);
-        const g = ctx.createLinearGradient(0, -60, 0, yb);
-        stops.forEach(([h, s, l], k) => g.addColorStop(k / 2, `hsl(${h + drift * (i === 1 ? -.6 : 1) * (1 - k * .4)},${s}%,${l}%)`));
-        ctx.fillStyle = g;
-        ctx.fill();
-        const sheen = ctx.createLinearGradient((x0 + x3) / 2, 0, (x1 + x2) / 2, 0);
-        sheen.addColorStop(0, 'rgba(255,255,255,.4)');
-        sheen.addColorStop(.45, 'rgba(255,255,255,0)');
-        sheen.addColorStop(1, 'rgba(255,255,255,.08)');
-        ctx.fillStyle = sheen;
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.75)';
-        ctx.beginPath(); ctx.moveTo(x0, yb); ctx.lineTo(x3, yt); ctx.moveTo(x1, yb); ctx.lineTo(x2, yt); ctx.stroke();
-      });
-    }
-
-    function glow(x, y, a) {
-      const r = L.fw * (.45 + .3 * a);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(1, .45);
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-      g.addColorStop(0, `rgba(255,244,252,${a})`);
-      g.addColorStop(.3, `rgba(255,120,205,${.6 * a})`);
-      g.addColorStop(.65, `rgba(120,170,255,${.22 * a})`);
-      g.addColorStop(1, 'rgba(120,170,255,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(-r, -r, 2 * r, 2 * r);
-      ctx.restore();
-    }
-
-    function burst(now) {
-      state = 'burst';
-      tBurst = now;
-      pressed = false;
-      flap.to = 1;
-      drop.to = 1;
-      hover.to = 0;
-      hit.style.pointerEvents = 'none';
-      hint.classList.remove('show');
-      FLYERS.forEach((kind, i) => setTimeout(() => launch(kind, i), 150 + i * 48 + Math.random() * 30));
-      setTimeout(() => { tFall = performance.now(); flood.to = 1; }, 1250);
-      setTimeout(enter, 1600);
-    }
-
-    // One piece of the journal shoots up the light and out of the top of the screen.
-    function launch(kind, i) {
-      const { fw, fh, cx } = L;
-      const e = el('div', 'fl');
-      let w, h;
-      if (kind[0] === '#') {
-        w = fw * .34; h = w * .9;
-        e.innerHTML = '<svg viewBox="0 0 100 90"><path d="' + FOLDER_BACK + '" fill="' + kind + '"/>' +
-          '<path d="' + FOLDER_BACK + '" fill="#000" opacity=".22"/><path d="' + FOLDER_FRONT + '" fill="' + kind + '"/></svg>';
-      } else {
-        e.classList.add('fl-' + kind);
-        if (kind === 'sheet') { w = fw * .24; h = w * 1.3; }
-        else if (kind === 'photo') { w = fw * .3; h = w * .78; }
-        else { w = fw * .17; h = w * 1.35; e.style.clipPath = TORN; }
-      }
-      Object.assign(e.style, { width: w + 'px', height: h + 'px' });
-      flyLayer.appendChild(e);
-      const side = (i % 2 ? 1 : -1) * (.2 + Math.random() * .8);
-      const x0 = cx + side * fw * .25, y0 = bottom - fh * .32, y1 = -h * 1.5;
-      const r0 = (Math.random() - .5) * 30, R = (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 170);
-      const kf = [0, .06, .3, .65, 1].map((o, k) => {
-        const y = y0 + (y1 - y0) * o;
-        const x = x0 + (y0 - y) * side * .22 + Math.sin(o * 6 + i) * fw * .08 * o;
-        const s = [.3, .45, 1, 1.06, 1.14][k];
-        return { offset: o, opacity: k ? 1 : 0, transform: `translate(${x - w / 2}px,${y - h / 2}px) rotate(${r0 + R * o}deg) scale(${s})` };
-      });
-      e.animate(kf, { duration: 950 + Math.random() * 300, easing: 'cubic-bezier(.25,.55,.5,1)', fill: 'forwards' })
-        .finished.then(() => e.remove());
-    }
-
-    // The light fades and the cabinet's folders drop in from above, back row first.
-    function enter() {
-      measure();
-      layoutRows();
-      // A short drop with a quick fade-in: the folder bodies are tall, so a long fall would sweep big blocks
-      // of colour across the screen. Most of it happens while the light still covers everything.
-      const DUR = 700, GAP = 40;
-      rows.forEach((r, i) => {
-        const rest = r.el.style.transform;
-        r.el.animate([
-          { transform: `translateY(${rowY(i) - D.vh * .35}px)`, opacity: 0 },
-          { opacity: 1, offset: .35 },
-          { transform: rest, opacity: 1 },
-        ], { duration: DUR, delay: i * GAP, easing: 'cubic-bezier(.2,1.1,.35,1)', fill: 'backwards' });
-      });
-      [navEl, headEl].forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }],
-        { duration: 500, delay: 350, easing: 'ease-out', fill: 'backwards' }));
-      intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' })
-        .finished.then(cleanup);
-      setTimeout(() => { busy = false; settle(); }, DUR + (rows.length - 1) * GAP);
-    }
-
-    render(t0);
-    raf = requestAnimationFrame(frame);
-  }
-
-  const introEl = $('#intro');
-  if (introEl) runIntro(introEl);
-})();
-</script>
+  <article class="entry wrap" id="week-1">
+    <header>
+      <h2>Weeks 1 to 3: How the course works, and choosing my project</h2>
+      <p class="when"><b>Mondays, 31 August to 14 September 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>These were the first classes, so there is nothing to compare them with yet.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>My teacher explained how this course works. Then I had to decide what to do.</p><p>I chose to build a planner app for students. I had tried out the idea in June, and this course gave me time to do it properly.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>The hard part was choosing. In this course you decide what to learn, so nobody picks for you. I chose something I would use myself, because then I would notice when it did not work.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I used these weeks to understand the course and choose a project, so I could start building in Week 4.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Get a first version running, even if it is simple. It is easier to improve something I can see than to keep planning.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <p>I have no screenshots from these weeks. This is the earliest saved version of the idea.</p>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/CalenDash/commit/807004a">Code from my first try, saved on 8 June 2026</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-4">
+    <header>
+      <h2>Week 4: The first working version</h2>
+      <p class="when"><b>Monday 21 September 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Weeks 1 to 3 I chose my project. Now I have a first version of it.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>I got the first working version of my planner running. Back then it was called the Daily Academic Planner. One screen showed my tasks, assignments, classes and school email.</p><p>I also set up my profile on GitHub, a website where people store and share code.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>The numbers on the screen were sometimes wrong. When I finished a task, the task count and the “overdue” label did not always change. I worked through these cases with Claude Code, an AI coding assistant, until the numbers updated straight away.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I got the planner running and saved my work before the class ended.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Put the project on GitHub and write a README, which is a guide that explains how to set it up. Without those two things, nobody else can use it.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/journal/w4-dashboard.webp"><img src="assets/journal/w4-dashboard.webp" width="1280" height="680" alt="The first version of my planner, with large boxes counting tasks and to-dos." loading="lazy"></a><figcaption>The first version, on 21 September. The date is in the blue box.</figcaption></figure>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-6">
+    <header>
+      <h2>Week 6: A full day of building</h2>
+      <p class="when"><b>Monday 5 October 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>Last time I planned to put the project on GitHub. This week I did. The README is still to do.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>I built the parts of the planner that show tasks, the calendar and school email. Then I uploaded the newest code to GitHub, so there is a safe copy online.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>Different parts of the screen did not agree. A change in one place did not show up in another, and some boxes were drawn in the wrong place. I found and fixed these with Claude Code, and tested the fixes before I uploaded them.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I did not stop when the class ended. I kept building for most of the day.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Write the README, with the setup steps, a list of features and screenshots, so that other people can use the planner without asking me.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/journal/w6-github.webp"><img src="assets/journal/w6-github.webp" width="1011" height="616" alt="My GitHub profile page with a short introduction and what I am working on." loading="lazy"></a><figcaption>My GitHub profile, where the planner’s code is kept.</figcaption></figure>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-7">
+    <header>
+      <h2>Week 7: The planner becomes CalenDash</h2>
+      <p class="when"><b>Monday 12 October 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Week 6 the README was still to do. Now it is written.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>The planner got a new name, CalenDash, and a new look. I finished its main screens and wrote the README.</p><p>That evening I published version 1.0, then 1.1. Version 1.1 can share events with Google Calendar in both directions.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>Google Calendar was the tricky part. An event can be changed in CalenDash or in Google, and both have to end up the same. I also did not want the app to copy someone’s old events to Google without asking. With Claude Code I added automatic checks, which are small programs that test the app, for how the changes are combined, and old events are only copied if you choose it.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I kept going after class and published two versions that evening.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Turn CalenDash into an app that installs with one file. At the moment you have to set it up by hand, and most students would give up before they saw it.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/journal/w7-calendash.webp"><img src="assets/journal/w7-calendash.webp" width="1280" height="709" alt="The redesigned CalenDash home screen with a menu, task progress, a month calendar and countdowns." loading="lazy"></a><figcaption>The new CalenDash home screen. I took this picture a week later, on 19 October.</figcaption></figure>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/CalenDash/releases/tag/v1.0.0">Version 1.0, published 12 October</a></li><li><a href="https://github.com/juju20081126-boop/CalenDash/releases/tag/v1.1.0">Version 1.1, published 12 October</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-8">
+    <header>
+      <h2>Week 8: Anyone can install it</h2>
+      <p class="when"><b>Monday 19 October 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Week 7 you had to set CalenDash up by hand. Now it installs like any other app.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>CalenDash became a real app, with one installer for Windows and one for Mac. The newest version, 2.0.1, went up the day before this class.</p><p>I also worked on the AI helper inside the app, which can add tasks for you.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>The AI helper sometimes talked as if it had already changed something when it had not. In the days before this class I fixed this with Claude Code. Since version 1.2.0, it shows exactly what it will do and waits until you click Confirm. By this class, all 184 of the app’s automatic checks passed.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I finished and published the new version in my own time, the day before class.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Put my journal online. People can download the app now, but they cannot see how it was made or what I learned.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/journal/w8-release.webp"><img src="assets/journal/w8-release.webp" width="1280" height="775" alt="The download page for version 2.0.1, listing a Windows installer and a Mac installer." loading="lazy"></a><figcaption>The download page for version 2.0.1. The .exe file is for Windows and the .dmg file is for Mac.</figcaption></figure>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/CalenDash-releases/releases/tag/v2.0.1">Version 2.0.1, published 18 October</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-10">
+    <header>
+      <h2>Week 10: My journal goes online</h2>
+      <p class="when"><b>Monday 2 November 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Week 8 people could download my app, but they could not read how I made it. Now they can.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>I put my journal on this website. Weeks 4, 6, 7 and 8 each got a note and a screenshot.</p><p>In class I also taught the AI helper in CalenDash to add, rename and delete classes.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>One request can be several changes that depend on each other. If you ask for a new class and two tasks for it, the class has to exist first. The answer was to check all the changes as one set and show one Confirm button for the whole set.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I finished two jobs in one class: the journal went online and the AI helper learned to manage classes.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Find out why the AI helper sometimes fails. There is no point teaching it new things if it does not answer every time.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/journal/w10-journal.webp"><img src="assets/journal/w10-journal.webp" width="1280" height="719" alt="The first design of this journal, drawn as a cabinet of coloured folders." loading="lazy"></a><figcaption>The first design of this journal: a cabinet with one folder for each week.</figcaption></figure>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/vld-personal-website/commit/c0fdb5c">The journal entries I uploaded on 2 November</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-11">
+    <header>
+      <h2>Week 11: Why did the AI helper keep failing?</h2>
+      <p class="when"><b>Monday 9 November 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Week 10 I said I would find out why the AI helper sometimes fails. This week I found the cause.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>Since the last class I have worked through a list of fixes for CalenDash. The main one was the AI helper, which sometimes showed an error instead of a reply.</p><p>I also corrected the terms of use, repaired the installer, and added a warning for when the computer has no room left to save changes.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>The error came and went, and trying again usually worked, so it was hard to catch. The cause was timing. CalenDash starts the AI early so it can answer faster, but the AI program stopped waiting if no question reached it within three seconds. A question sent just after that got an error. With Claude Code, I wrote a check that made the error happen every time, fixed the cause, and ran the check again to prove it was gone.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I looked for the real cause instead of just trying again, even though that was slower.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Add the finished fixes to the app, starting with the security update. A fix only helps people once it is in a new version they can download.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/journal/w11-fixes.webp"><img src="assets/journal/w11-fixes.webp" width="816" height="489" alt="A list of seven fixes on the left, and the changed code for the AI helper on the right." loading="lazy"></a><figcaption>The list of fixes, next to the code I changed. Red lines were removed and green lines were added.</figcaption></figure>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/CalenDash/pull/4">The full explanation of the error and the fix</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-12">
+    <header>
+      <h2>Week 12: Putting the fixes together</h2>
+      <p class="when"><b>Monday 16 November 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Week 11 I said I would add the finished fixes, starting with the security update. This week the security update went into the code, and I tested the others together. People get them with the next version.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>In class I updated two tools that CalenDash is built on, called Electron and Vite, to newer versions that fix security problems. Then I tested seven other fixes together, to check that they do not break each other.</p><p>I also wrote about how CalenDash works with other calendars. Google Calendar works in both directions. Apple, Outlook and school calendars can be added with a link.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>CalenDash is built like a web page, and calendar websites block other web pages from downloading your calendar. So CalenDash uses a small helper program. It runs on your own computer and fetches the calendar for you.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>The security update was in, and the other fixes were tested, before the class ended.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Redesign the AI helper so it works like the AI chat apps I already use. Now it looks like a text message window, and it is hard to see which AI is answering.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/journal/w12-schedule.webp"><img src="assets/journal/w12-schedule.webp" width="1280" height="800" alt="The CalenDash month view, with classes, deadlines and a holiday calendar shown together." loading="lazy"></a><figcaption>Classes, deadlines and a holiday calendar in one month view. The events are made up.</figcaption></figure>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/CalenDash/pull/9">The security update I added in class on 16 November</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-13">
+    <header>
+      <h2>Week 13: A new design for the AI helper</h2>
+      <p class="when"><b>Monday 23 November 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Week 12 I said I would redesign the AI helper to work like the AI chat apps I already use. This week I planned that design.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>I planned a new design for the AI helper and changed its name from Copilot to Dash.</p><p>I also wrote about the three ways to run it: with your own AI account, with an AI that runs on your own computer, or with an AI program you already have.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>I had to choose between two menus for picking an AI. One shows every AI on the computer, but it takes a few seconds to open and can list more than 170 choices. The other shows only the AI you are using, and it opens straight away. I chose the short menu and added a “Switch AI” button for the rest.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I spent the class planning before building, and I made the main decisions myself.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Finish the new design and try it on my own computer first. I want to find the problems before other people do.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <div class="shots"><figure class="shot"><a href="assets/journal/w13-copilot.webp"><img src="assets/journal/w13-copilot.webp" width="1280" height="800" alt="The old AI helper in a small window, showing a task it will add with Confirm and Cancel buttons." loading="lazy"></a><figcaption>Before: the AI helper in October, when it was called Copilot. It shows the task it will add and waits for Confirm.</figcaption></figure><figure class="shot"><a href="assets/hero/dash.webp"><img src="assets/hero/dash.webp" width="1440" height="900" alt="The new AI helper, Dash, on a full page, answering a question and showing a task it will add." loading="lazy"></a><figcaption>After: the new design, now called Dash. The tasks are made up.</figcaption></figure></div>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/CalenDash/pull/13">The new design, started on 23 November</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-14">
+    <header>
+      <h2>Week 14: Keeping everything private</h2>
+      <p class="when"><b>Monday 30 November 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Week 13 the new design for Dash was a plan. The day after that class I tried it on my own computer, and it worked.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>I wrote about how CalenDash keeps information private. What you type is saved on your own computer. There is no account to create, and nothing is sent to me. It only leaves your computer if you choose to connect Google Calendar or an online AI. You can also download a backup.</p><p>I wrote about two everyday tools as well: a focus timer for study sessions, and keyboard shortcuts.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>Two of the app’s automatic checks kept failing, although the app was fine. They expected a small program to start in less than a fifth of a second, and a busy computer can take more than a second. On the Saturday before class, with Claude Code, I changed the checks so they wait until the program is really running.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I did not change the app that day, but I had already fixed two failing checks in my own time that weekend.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Publish a new version with Dash and all the finished fixes. Some have been ready since early November, but nobody can use them yet.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/journal/w14-settings.webp"><img src="assets/journal/w14-settings.webp" width="1280" height="800" alt="The CalenDash settings page, with connected calendars and buttons to download or restore a backup." loading="lazy"></a><figcaption>The settings page. The buttons at the bottom download a backup, restore one, or erase everything.</figcaption></figure>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/CalenDash/pull/14">The two checks I fixed on 28 November</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-15">
+    <header>
+      <h2>Week 15: Version 2.1.0 and a clearer website</h2>
+      <p class="when"><b>Monday 7 December 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>In Week 14 I said I would publish a new version with Dash and all the finished fixes. Two days after this class I did: version 2.1.0 came out on 9 December.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>In class I updated the README, the guide people see first on the app’s GitHub page.</p><p>Later that week I published CalenDash 2.1.0, rewrote this website for first-time visitors, and took new screenshots.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>My downloads had to move to the app’s main GitHub page, but people who already had version 2.0 would still look for updates in the old place. The answer was to copy every new version to the old place automatically, so nobody is left behind.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>In class I made a small change to the README. Two days later, in my own time, I published version 2.1.0.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Check this website against the course rubric. It explains the app well, but I have not checked whether it shows what I learned.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <figure class="shot"><a href="assets/hero/overview.webp"><img src="assets/hero/overview.webp" width="1440" height="900" alt="The CalenDash home screen in December, with task progress, to-dos, a calendar and countdowns." loading="lazy"></a><figcaption>The home screen in December, from the new set of screenshots. The name and tasks are made up.</figcaption></figure>
+      <ul class="plain links"><li><a href="https://github.com/juju20081126-boop/CalenDash/releases/tag/v2.1.0">Version 2.1.0, published 9 December</a></li><li><a href="https://github.com/juju20081126-boop/CalenDash/pull/16">How I moved the downloads</a></li></ul>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+  <article class="entry wrap" id="week-16">
+    <header>
+      <h2>Week 16: Checking this site against the rubric</h2>
+      <p class="when"><b>Monday 14 December 2026</b><br>Course: Virtual Learning, building my own app</p>
+    </header>
+    <dl class="qa">
+      <div><dt>Since last time</dt><dd><p>Last week I made the site clearer about the app. This week I saw that it said almost nothing about me, my course or what I found hard.</p></dd></div>
+      <div><dt>What did I work on today?</dt><dd><p>I compared this website with the course rubric. The old journal had no dates, no scores and almost no next steps. I rebuilt it around the same four questions for every week, and added pages for my course, my evidence and my bio. Claude Code helped me build the pages.</p></dd></div>
+      <div><dt>What was challenging, and how did I handle it?</dt><dd><p>I had to give up a design I liked. To read an entry in the old journal, you had to hold a folder, click a tab, and then move a picture out of the way. It was fun, but it hid the writing. I chose plain pages that anyone can read straight away.</p></dd></div>
+      <div><dt>How well did I run my own learning today?</dt><dd><p class="score">Score: 100</p><p>I checked my own site against the rubric, found what was missing, and started fixing it straight away.</p></dd></div>
+      <div><dt>What will I do differently or keep doing next session?</dt><dd><p>Answer all four questions before I leave class. Going back over the whole term in December showed me how quickly I forget what was hard.</p></dd></div>
+    </dl>
+    <div class="proof">
+      <h3>Evidence</h3>
+      <div class="shots"><figure class="shot"><a href="assets/journal/w16-before.webp"><img src="assets/journal/w16-before.webp" width="1392" height="762" alt="The old journal: a purple folder with a screenshot and a yellow note covering most of the text." loading="lazy"></a><figcaption>Before: in the old journal, the screenshot and the yellow note covered the writing.</figcaption></figure><figure class="shot"><a href="assets/journal/w16-after.webp"><img src="assets/journal/w16-after.webp" width="1264" height="1010" alt="The new journal: a plain white page with four questions and answers for one week." loading="lazy"></a><figcaption>After: the same four questions every week, with nothing in the way.</figcaption></figure></div>
+    </div>
+    <p class="up"><a href="#weeks">Back to the list of weeks</a></p>
+  </article>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Made in 2026. I built CalenDash and this site with help from Claude Code, an AI coding assistant. <a href="evidence.html#credits">See all credits</a>.</p>
+</div></footer>
 </body>
 </html>

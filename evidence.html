@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence: building CalenDash</title>
+<meta name="description" content="Proof of what I learned while building CalenDash: dated screenshots, published versions, test results, and credit for the tools I used.">
+<meta name="theme-color" content="#17409c">
+<link rel="icon" type="image/svg+xml" href="assets/calendash-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..700&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/calendash-icon.svg" width="36" height="36" alt="">Building CalenDash</a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="./">Home</a>
+      <a href="course.html">My course</a>
+      <a href="journal.html">Journal</a>
+      <a href="evidence.html" aria-current="page">Evidence</a>
+      <a href="bio.html">My bio</a>
+      <a href="calendash.html">The app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <h1>Proof of what I made and what I learned.</h1>
+    <p>Everything here has a date. Many links go to GitHub, a website that stores projects like mine and records the day each change was made.</p>
+  </div></div>
+
+  <section class="part wrap">
+    <h2>What I learned, and the proof</h2>
+    <dl class="facts">
+      <div>
+        <dt>Finish the job</dt>
+        <dd>
+          <p>An app is only finished when someone I’ve never met can install it and use it.</p>
+          <p class="small">Proof: <a href="https://github.com/juju20081126-boop/CalenDash-releases/releases/tag/v2.0.1">the download page for version 2.0.1</a>, published on 18 October 2026, and <a href="journal.html#week-8">my Week 8 journal</a>.</p>
+        </dd>
+      </div>
+      <div>
+        <dt>Prove the problem first</dt>
+        <dd>
+          <p>Before I fix a problem, I need a test that makes it happen every time. Then I can show that the fix really worked.</p>
+          <p class="small">Proof: <a href="https://github.com/juju20081126-boop/CalenDash/pull/4">the record of the AI helper’s random error</a>, with its cause and its fix, started on 2 November 2026, and <a href="journal.html#week-11">my Week 11 journal</a>.</p>
+        </dd>
+      </div>
+      <div>
+        <dt>Stay in charge of the AI</dt>
+        <dd>
+          <p>An AI assistant writes code quickly. Deciding what to build, and checking what comes back, is still my job.</p>
+          <p class="small">Proof: <a href="https://github.com/juju20081126-boop/CalenDash/pulls?q=is%3Apr+is%3Amerged">the dated list of changes I accepted into the app</a>, and <a href="journal.html#week-12">my Week 12 journal</a>, when I <a href="https://github.com/juju20081126-boop/CalenDash/pull/9">added a security update</a> in class on 16 November 2026 and tested seven other fixes together.</p>
+        </dd>
+      </div>
+      <div>
+        <dt>Keep people’s information private</dt>
+        <dd>
+          <p>The safest information is the information I never collect. CalenDash saves your schedule on your own computer, and there is no account to create.</p>
+          <p class="small">Proof: <a href="https://github.com/juju20081126-boop/CalenDash/blob/master/TERMS_OF_SERVICE.md">the app’s published terms</a>, which say where everything is saved, and <a href="journal.html#week-14">my Week 14 journal</a>.</p>
+        </dd>
+      </div>
+      <div>
+        <dt>Ask before changing anything</dt>
+        <dd>
+          <p>People can only trust an AI helper if it asks first. Mine shows its plan and waits for you to click Confirm.</p>
+          <p class="small">Proof: <a href="https://github.com/juju20081126-boop/CalenDash/releases/tag/v1.2.0">the notes for version 1.2.0</a>, where the Confirm step first appeared, <a href="https://github.com/juju20081126-boop/CalenDash/pull/13">the record of the helper’s redesign</a>, and <a href="journal.html#week-13">my Week 13 journal</a>.</p>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="part wrap">
+    <h2>Before and after</h2>
+    <p>The same screens, weeks apart. Click a picture to see it full size.</p>
+
+    <h3 style="margin-top:36px">The home screen</h3>
+    <div class="shots">
+      <figure class="shot">
+        <a href="assets/journal/w4-dashboard.webp"><img src="assets/journal/w4-dashboard.webp" width="1280" height="680" alt="The first version of the planner: a blue banner with the date Monday, September 21, 2026, coloured boxes that count tasks, and an empty calendar." loading="lazy"></a>
+        <figcaption><b>21 September 2026.</b> The first working version, called the Daily Academic Planner. The date is in the blue banner.</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="assets/hero/overview.webp"><img src="assets/hero/overview.webp" width="1440" height="900" alt="CalenDash in December: a menu on the left, task progress, what is up next, today’s to-dos, a month calendar and cards that count down to deadlines." loading="lazy"></a>
+        <figcaption><b>9 December 2026.</b> The same idea, now called CalenDash. It shows what’s next and counts the days to each deadline.</figcaption>
+      </figure>
+    </div>
+
+    <h3 style="margin-top:44px">The AI helper</h3>
+    <div class="shots">
+      <figure class="shot">
+        <a href="assets/journal/w13-copilot.webp"><img src="assets/journal/w13-copilot.webp" width="1280" height="800" alt="October: the AI helper, called Copilot, in a small window in the corner, showing a task it will add with Confirm and Cancel buttons." loading="lazy"></a>
+        <figcaption><b>15 October 2026.</b> The helper was called Copilot and sat in a small window in the corner.</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="assets/hero/dash.webp"><img src="assets/hero/dash.webp" width="1440" height="900" alt="December: the AI helper, now called Dash, on its own full page, answering a question and then showing a task with Confirm and Cancel buttons." loading="lazy"></a>
+        <figcaption><b>9 December 2026.</b> Now called Dash, with a page of its own. It still asks before it changes anything.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part wrap">
+    <h2>Versions I published</h2>
+    <p>Each version was put online for anyone to download. The links open its page, where GitHub shows the date.</p>
+    <table class="log" style="margin-top:24px">
+      <thead><tr><th scope="col">Date</th><th scope="col">Version</th><th scope="col">What was new</th></tr></thead>
+      <tbody>
+        <tr><td class="d">12 October 2026</td><td><a href="https://github.com/juju20081126-boop/CalenDash/releases/tag/v1.0.0">Version&nbsp;1.0.0</a></td><td>The first public version. It had a new design and could show calendars from Google, Outlook and Apple.</td></tr>
+        <tr><td class="d">12 October 2026</td><td><a href="https://github.com/juju20081126-boop/CalenDash/releases/tag/v1.1.0">Version&nbsp;1.1.0</a></td><td>Events could travel both ways between CalenDash and Google Calendar.</td></tr>
+        <tr><td class="d">15 October 2026</td><td><a href="https://github.com/juju20081126-boop/CalenDash/releases/tag/v1.2.0">Version&nbsp;1.2.0</a></td><td>The AI helper could add and change tasks, but only after you click Confirm.</td></tr>
+        <tr><td class="d">16 October 2026</td><td><a href="https://github.com/juju20081126-boop/CalenDash-releases/releases/tag/v2.0.0">Version&nbsp;2.0.0</a></td><td>CalenDash became a normal app that you install on Windows or Mac. Before this, setting it up took several steps.</td></tr>
+        <tr><td class="d">18 October 2026</td><td><a href="https://github.com/juju20081126-boop/CalenDash-releases/releases/tag/v2.0.1">Version&nbsp;2.0.1</a></td><td>Signing in with Google needed less setup, and a problem with finding AI programs on Windows was fixed.</td></tr>
+        <tr><td class="d">9 December 2026</td><td><a href="https://github.com/juju20081126-boop/CalenDash/releases/tag/v2.1.0">Version&nbsp;2.1.0</a></td><td>The AI helper was redesigned and renamed Dash. Its random error was fixed, and the app warns you if it can’t save.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="part wrap">
+    <h2>Automatic checks</h2>
+    <p>An automatic check is a small test that the computer runs by itself, to make sure one part of the app still works.</p>
+    <table class="log" style="margin-top:24px">
+      <thead><tr><th scope="col">Date</th><th scope="col">Number of checks</th><th scope="col">Where to see it</th></tr></thead>
+      <tbody>
+        <tr><td class="d">16 October 2026</td><td>174, all passed</td><td><a href="https://github.com/juju20081126-boop/CalenDash/pull/1">The record for version 2.0.0</a>, under “Testing”</td></tr>
+        <tr><td class="d">19 October 2026</td><td>184, all passed</td><td><a href="journal.html#week-8">My Week 8 journal</a></td></tr>
+        <tr><td class="d">2 November 2026</td><td>188, all passed</td><td><a href="https://github.com/juju20081126-boop/CalenDash/blob/master/PROJECT_HANDOFF.md">My project notes</a>, in the row called “Tests”</td></tr>
+        <tr><td class="d">9 December 2026</td><td>244, all passed</td><td><a href="https://github.com/juju20081126-boop/CalenDash/actions/runs/48339892763">GitHub’s own test run</a>. I ran them again on 14 December and all 244 passed.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:24px">The number grew by 70 in about eight weeks. Each new check guards something I added or fixed, so if a later change breaks it, I find out before anyone using the app does.</p>
+  </section>
+
+  <section class="part wrap">
+    <h2>My final product</h2>
+    <p>My proof is not a certificate. It is the finished app. Anyone can <a href="https://github.com/juju20081126-boop/CalenDash/releases/latest">download CalenDash</a> for Windows or Mac and try it.</p>
+  </section>
+
+  <section class="part wrap" id="credits">
+    <h2>Credits</h2>
+    <p>I didn’t make everything here alone. These are the people and tools whose work I used.</p>
+    <dl class="facts" style="margin-top:24px">
+      <div>
+        <dt>AI help</dt>
+        <dd>
+          <p><a href="https://claude.com/product/claude-code">Claude Code</a>, an AI coding assistant made by Anthropic, wrote much of CalenDash’s code under my direction.</p>
+          <p>It also helped me build this website, and wrote first drafts of some of its text from my notes.</p>
+        </dd>
+      </div>
+      <div>
+        <dt>Free tools inside CalenDash</dt>
+        <dd>
+          <ul class="plain">
+            <li><a href="https://react.dev/">React</a> and <a href="https://vite.dev/">Vite</a>, for building the screens</li>
+            <li><a href="https://www.electronjs.org/">Electron</a> and <a href="https://www.electron.build/">electron-builder</a>, for turning it into an app you can install</li>
+            <li><a href="https://date-fns.org/">date-fns</a>, for working with dates</li>
+            <li><a href="https://github.com/kewisch/ical.js">ical.js</a>, for reading other calendars</li>
+            <li><a href="https://motion.dev/">Motion</a>, for movement on the screen</li>
+            <li><a href="https://react-icons.github.io/react-icons/">React Icons</a>, for the small pictures on buttons</li>
+            <li><a href="https://rsms.me/inter/">Inter</a>, the app’s typeface</li>
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt>This website</dt>
+        <dd>The typeface is <a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible Next</a>, made by the Braille Institute to be easy to read.</dd>
+      </div>
+      <div>
+        <dt>Questions and prompts</dt>
+        <dd>The four questions in my journal and the prompts in my bio come from my course’s own templates.</dd>
+      </div>
+      <div>
+        <dt>People in the pictures</dt>
+        <dd>The names and tasks in the app pictures are made up, except in the pictures from Week 4 and Week 7. Those show my own planner.</dd>
+      </div>
+    </dl>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Made in 2026. I built CalenDash and this site with help from Claude Code, an AI coding assistant. <a href="evidence.html#credits">See all credits</a>.</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,138 @@
+/* One font, two colours (blue and folder yellow), lots of white space.
+   The page you are on is an open folder: its tab is yellow and joins the yellow heading below it. */
+:root{
+  --blue:#17409c;
+  --blue-dark:#0f2d70;
+  --yellow:#ffd43b;
+  --ink:#1b1b1f;
+  --soft:#4a4c55;
+  --rule:#d5d8e1;
+  --wash:#eef2fb;
+  --font:"Atkinson Hyperlegible Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --shL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 45' preserveAspectRatio='none'%3E%3Cpath d='M0 45C11 45 15 39 18.5 29C23.4 15 28 0 44 0V45Z'/%3E%3C/svg%3E");
+  --shR:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 45' preserveAspectRatio='none'%3E%3Cpath d='M44 45C33 45 29 39 25.5 29C20.6 15 16 0 0 0V45Z'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
+body{background:#fff;color:var(--ink);font:400 19px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--blue);text-underline-offset:.16em;text-decoration-thickness:1.5px}
+a:hover{color:var(--blue-dark);text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:2px}
+.wrap{width:min(1080px,100% - 48px);margin-inline:auto}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:16px;top:8px;z-index:9;background:#fff;padding:8px 14px}
+
+/* ---------- top bar and page tabs ---------- */
+.site{background:var(--blue);color:#fff}
+.site .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 32px;min-height:84px}
+.site :focus-visible{outline-color:#fff}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:18px;color:#fff;font-weight:700;font-size:21px;line-height:1.2;text-decoration:none;white-space:nowrap}
+.brand:hover{color:#fff;text-decoration:underline}
+.brand img{width:36px;height:36px}
+.tabs{display:flex;margin-right:-18px}
+.tabs a{display:flex;align-items:center;height:46px;padding:0 17px;color:#fff;font-weight:600;font-size:18px;line-height:1.2;text-decoration:none;white-space:nowrap}
+.tabs a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.tabs a[aria-current]{padding:0 34px;margin:0 -10px;background:var(--yellow);color:var(--ink);font-weight:700;
+  -webkit-mask:var(--shL) 0 0/30px 100% no-repeat,linear-gradient(#000,#000) 50% 0/calc(100% - 58px) 100% no-repeat,var(--shR) 100% 0/30px 100% no-repeat;
+          mask:var(--shL) 0 0/30px 100% no-repeat,linear-gradient(#000,#000) 50% 0/calc(100% - 58px) 100% no-repeat,var(--shR) 100% 0/30px 100% no-repeat}
+
+/* ---------- page heading ---------- */
+.intro{background:var(--yellow)}
+.intro .wrap{padding-block:52px 56px}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
+h1{max-width:18em;font-weight:800;font-size:clamp(36px,5vw,58px);line-height:1.06;letter-spacing:-.02em}
+.intro p{margin-top:18px;max-width:34em;font-size:clamp(20px,2vw,23px);line-height:1.5;text-wrap:pretty}
+
+/* ---------- sections ---------- */
+.part{padding-block:60px 0}
+main > :last-child{padding-bottom:88px}
+h2{font-weight:750;font-size:clamp(28px,3.3vw,38px);letter-spacing:-.012em;scroll-margin-top:24px}
+h3{font-weight:700;font-size:23px;scroll-margin-top:24px}
+p,.plain li{max-width:38em;text-wrap:pretty}
+h2 + *{margin-top:16px}
+h3 + *{margin-top:8px}
+p + p{margin-top:14px}
+.small{font-size:17px;line-height:1.5;color:var(--soft)}
+.plain{padding-left:1.2em}
+.plain li + li{margin-top:8px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px;align-items:start}
+
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:10px 24px;border-radius:8px;border:2px solid var(--blue);
+  background:var(--blue);color:#fff;font:700 18px/1.2 var(--font);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--blue-dark);border-color:var(--blue-dark);color:#fff}
+.btn.ghost{background:#fff;color:var(--blue)}
+.btn.ghost:hover{background:var(--wash);color:var(--blue-dark)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+
+/* A picture always has a caption that says what the reader is looking at. */
+.shot img{width:100%;border:1px solid var(--rule)}
+.shot figcaption{margin-top:10px;max-width:42em;font-size:17px;line-height:1.45;color:var(--soft)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+
+/* Facts: a name on the left, the answer on the right. */
+.facts{border-top:2px solid var(--ink)}
+.facts > div{display:grid;grid-template-columns:13em minmax(0,1fr);gap:4px 32px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.facts dt{font-weight:700}
+.facts dd{max-width:38em}
+
+/* Dated lists: date, what happened, where to see it. */
+.log{width:100%;border-collapse:collapse;border-top:2px solid var(--ink)}
+.log caption{text-align:left}
+.log th,.log td{padding:14px 28px 14px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+.log th{font-weight:700}
+.log thead th{font-size:17px;color:var(--soft)}
+.log td:last-child,.log th:last-child{padding-right:0}
+.log .d{white-space:nowrap;font-weight:700}
+
+/* Links to the other pages: the name is the link, the line under it says what is there. */
+.where{list-style:none;border-top:2px solid var(--ink)}
+.where li{display:grid;grid-template-columns:13em minmax(0,1fr);gap:4px 32px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.where a{font-weight:700;font-size:21px}
+
+/* ---------- journal entry: the same four questions every week ---------- */
+.entry{padding-top:64px;scroll-margin-top:0}
+.entry > header{padding-bottom:18px;border-bottom:4px solid var(--yellow)}
+.entry h2{font-size:clamp(28px,3.3vw,38px)}
+.entry .when{margin-top:8px;font-size:18px;line-height:1.45;color:var(--soft)}
+.entry .when b{color:var(--ink)}
+.qa > div{display:grid;grid-template-columns:13em minmax(0,1fr);gap:6px 32px;padding:20px 0;border-bottom:1px solid var(--rule)}
+.qa dt{font-weight:700;line-height:1.4}
+.qa dd{max-width:38em}
+.qa dd p + p{margin-top:10px}
+.score{font-weight:800;font-size:23px}
+.proof{margin-top:24px}
+.proof h3{margin-bottom:12px}
+
+.foot{border-top:1px solid var(--rule)}
+.foot .wrap{padding-block:30px 44px;font-size:17px;line-height:1.5;color:var(--soft)}
+
+@media (max-width:940px){
+  .site .wrap{display:block;padding-top:14px}
+  .brand{padding-bottom:10px}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;padding-bottom:14px}
+  .tabs a,.tabs a[aria-current]{justify-content:center;height:44px;margin:0;padding:0 4px;border-radius:6px;font-size:17px;-webkit-mask:none;mask:none}
+  .tabs a:not([aria-current]){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+}
+@media (max-width:720px){
+  body{font-size:18px}
+  .wrap{width:calc(100% - 36px)}
+  .intro .wrap{padding-block:34px 38px}
+  .part{padding-top:46px}
+  .split,.shots{grid-template-columns:minmax(0,1fr)}
+  .facts > div,.where li,.qa > div{grid-template-columns:minmax(0,1fr)}
+  .log thead{position:absolute;left:-999px}
+  .log tr{display:block;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .log th,.log td{display:block;padding:0;border:0}
+  .log td + td,.log th + td{margin-top:4px}
+  .entry{padding-top:52px}
+}
+/* small phones, or a page zoomed in a lot */
+@media (max-width:359px){
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand{white-space:normal}
+  h1,h2,h3{overflow-wrap:anywhere}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.site,.foot{display:none}.intro{background:none}}
